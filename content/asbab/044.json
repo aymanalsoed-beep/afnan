@@ -1,0 +1,4 @@
+[
+{"id": "sabab-44-49", "kind": "sabab", "title": "«ذق إنك أنت العزيز الكريم»: أبو جهل", "status": "draft", "sigha": "sarih", "summary": "قال أبو جهل: أنا أعز من بين جبليها، فنزلت فيه.", "anchors": [{"s": 44, "a": 49}], "evidence": [{"book": "wahidi", "loc": "ص377", "speaker": "قتادة", "text": "نزلت في عدو الله أبي جهل", "verified": true}, {"book": "wahidi", "loc": "ص377", "role": "daraja", "text": "أسنده ابن جرير (٢٥/٨٠) عنه, بإسناد صحيح", "verified": true, "speaker": "المحقق عصام الحميدان"}]},
+{"id": "sabab-44-49-2", "kind": "sabab", "title": "«ذق إنك أنت العزيز الكريم»: رواية عكرمة", "status": "draft", "sigha": "sarih", "summary": "قال أبو جهل: أنا العزيز الكريم، فقتله الله يوم بدر ونزلت فيه.", "anchors": [{"s": 44, "a": 49}], "evidence": [{"book": "wahidi", "loc": "ص377", "speaker": "عكرمة", "text": "لقد علمت أني أمنع أهل البطحاء، وأنا العزيز الكريم", "verified": true}]}
+]

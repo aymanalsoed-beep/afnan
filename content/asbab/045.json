@@ -1,0 +1,4 @@
+[
+{"id": "sabab-45-14", "kind": "sabab", "title": "«قل للذين آمنوا يغفروا»: عمر وابن أبي", "status": "draft", "sigha": "sarih", "summary": "قال ابن أبي في غزوة بني المصطلق: سمن كلبك يأكلك، فهم عمر به، فنزلت.", "anchors": [{"s": 45, "a": 14}], "evidence": [{"book": "wahidi", "loc": "ص378", "speaker": "ابن عباس", "text": "يريد عمر بن الخطاب خاصة", "verified": true}]},
+{"id": "sabab-45-14-2", "kind": "sabab", "title": "«قل للذين آمنوا يغفروا»: فنحاص", "status": "draft", "sigha": "sarih", "summary": "قال فنحاص: احتاج رب محمد، فخرج عمر في طلبه، فنزلت.", "anchors": [{"s": 45, "a": 14}], "evidence": [{"book": "wahidi", "loc": "ص378", "speaker": "ابن عباس", "text": "قال يهودي بالمدينة يقال له فنحاص: احتاج رب محمد", "verified": true}, {"book": "wahidi", "loc": "ص378", "role": "daraja", "text": "إسناده هالك, بسبب اليشكري", "verified": true, "speaker": "المحقق عصام الحميدان"}]}
+]
