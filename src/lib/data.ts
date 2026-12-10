@@ -35,7 +35,7 @@ export const KINDS = {
 export type Kind = keyof typeof KINDS;
 
 export const ROLES: Record<string, string> = {
-  nasikh: 'الناسخة', mansukh: 'المنسوخة', from: 'طرف', to: 'طرف', member: 'موضع', dalil: 'دليل', main: 'الموضع',
+  nasikh: 'الناسخة', mansukh: 'المنسوخة', from: 'طرف', to: 'طرف', member: 'موضع', dalil: 'دليل', main: 'الموضع', mushkil: 'موضع الإشكال', muarid: 'يوهم معارضتها',
 };
 
 const ROOT = process.cwd();
@@ -63,7 +63,10 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
     .map((f) => readJson(`maqasid/${f}`) as Entry))
   // تناسب السور: ملف لكل سورة (content/munasabat/NNN.json) فيه مناسبتها لما قبلها بنقول مصادرها
   .concat(fs.readdirSync(path.join(CONTENT, 'munasabat')).filter((f) => f.endsWith('.json')).sort()
-    .map((f) => readJson(`munasabat/${f}`) as Entry));
+    .map((f) => readJson(`munasabat/${f}`) as Entry))
+  // مشكل القرآن وموهم التعارض: ملف لكل سورة (content/mushkil/NNN.json) فيه مسائلها، وكل مسألة تربط الآية بالآيات التي يوهم ظاهرها معارضتها
+  .concat(fs.readdirSync(path.join(CONTENT, 'mushkil')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`mushkil/${f}`) as Entry[]));
 export const entryById = new Map(entries.map((e) => [e.id, e]));
 
 /** كل الآيات التي يغطيها الموضع. موضع بلا آية = السورة كلها. */
