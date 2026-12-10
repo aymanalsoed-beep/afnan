@@ -1,3 +1,4 @@
 [
+{"id": "sabab-106-1", "kind": "sabab", "title": "«لإيلاف قريش»", "status": "draft", "sigha": "muhtamil", "summary": "نزلت في قريش سورة لم يذكر فيها أحد غيرهم.", "anchors": [{"s": 106, "a": 1}], "evidence": [{"book": "lubab", "loc": "ص216", "speaker": "أم هانئ", "text": "نزلت فيهم سورة لم يذكر فيها أحد غيرهم", "verified": true}]},
 {"id": "sabab-106-1-4", "kind": "sabab", "title": "سورة قريش: منة الله على قريش", "status": "draft", "sigha": "muhtamil", "summary": "ذكر الواحدي أنها نزلت في قريش وذكر منة الله عليهم، وأورد حديث أم هانئ.", "anchors": [{"s": 106, "a": 1, "to": 4}], "evidence": [{"book": "wahidi", "loc": "ص465", "speaker": "الواحدي", "text": "نزلت في قريش وذكر منة الله عليهم", "verified": true}, {"book": "wahidi", "loc": "ص465", "speaker": "أم هانئ", "text": "ونزلت فيهم سورة لم يذكر فيها أحد غيرهم", "verified": true}]}
 ]

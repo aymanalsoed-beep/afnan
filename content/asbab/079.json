@@ -1,0 +1,4 @@
+[
+{"id": "sabab-79-12", "kind": "sabab", "title": "«قالوا تلك إذا كرة خاسرة»", "status": "draft", "sigha": "sarih", "summary": "قال كفار قريش: لئن حيينا بعد الموت لنخسرن، فنزلت.", "anchors": [{"s": 79, "a": 12}], "evidence": [{"book": "lubab", "loc": "ص208", "speaker": "محمد بن كعب", "text": "لئن حيينا بعد الموت لنخسرن فنزلت", "verified": true}]},
+{"id": "sabab-79-42-44", "kind": "sabab", "title": "«يسألونك عن الساعة أيان مرساها فيم أنت من ذكراها»", "status": "draft", "sigha": "sarih", "summary": "كان النبي ﷺ يُسأل عن الساعة ويكثر ذكرها، فنزلت.", "anchors": [{"s": 79, "a": 42, "to": 44}], "evidence": [{"book": "lubab", "loc": "ص208", "speaker": "عائشة", "text": "كان رسول الله ﷺ يسأل عن الساعة حتى أنزل عليه", "verified": true}]}
+]

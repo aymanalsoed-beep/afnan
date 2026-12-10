@@ -1,0 +1,4 @@
+[
+{"id": "sabab-73-1", "kind": "sabab", "title": "«يا أيها المزمل»", "status": "draft", "sigha": "sarih", "summary": "اجتمعت قريش في دار الندوة يسمونه كاهنا وساحرا، فتزمل النبي ﷺ في ثيابه، فنزلت. والإسناد واه عند السيوطي.", "anchors": [{"s": 73, "a": 1}], "evidence": [{"book": "lubab", "loc": "ص205", "speaker": "جابر", "text": "فبلغ ذلك النبي ﷺ فتزمل في ثيابه", "verified": true}, {"book": "lubab", "loc": "ص204", "role": "daraja", "text": "أخرج البزار والطبراني بسند واه عن جابر", "verified": true, "speaker": "السيوطي"}]},
+{"id": "sabab-73-20", "kind": "sabab", "title": "«فاقرءوا ما تيسر منه»", "status": "draft", "sigha": "sarih", "summary": "لما نزل «قم الليل إلا قليلا» قاموا سنة حتى ورمت أقدامهم، فنزل التخفيف.", "anchors": [{"s": 73, "a": 20}], "evidence": [{"book": "lubab", "loc": "ص205", "speaker": "عائشة", "text": "قاموا سنة حتى ورمت أقدامهم فأنزلت", "verified": true}]}
+]
