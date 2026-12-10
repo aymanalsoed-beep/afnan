@@ -7,9 +7,14 @@ const KINDS = ['sabab', 'makan', 'naskh', 'munasaba', 'mutashabih', 'mushkil', '
 const ROLES = ['main', 'nasikh', 'mansukh', 'from', 'to', 'member', 'dalil'];
 const errs = [], ids = new Set();
 let n = 0;
-for (const f of fs.readdirSync('content/entries').filter((f) => f.endsWith('.json'))) {
+const files = [
+  ...fs.readdirSync('content/entries').filter((f) => f.endsWith('.json')).map((f) => `entries/${f}`),
+  ...fs.readdirSync('content/maqasid').filter((f) => f.endsWith('.json')).map((f) => `maqasid/${f}`),
+];
+for (const f of files) {
   let list;
-  try { list = JSON.parse(fs.readFileSync(`content/entries/${f}`, 'utf8')); } catch (e) { errs.push(`${f}: JSON غير صالح (${e.message})`); continue; }
+  try { list = JSON.parse(fs.readFileSync(`content/${f}`, 'utf8')); } catch (e) { errs.push(`${f}: JSON غير صالح (${e.message})`); continue; }
+  if (!Array.isArray(list)) list = [list]; // ملف المقاصد مدخل واحد
   for (const e of list) {
     n++;
     const at = `${f} › ${e.id ?? '؟'}`;

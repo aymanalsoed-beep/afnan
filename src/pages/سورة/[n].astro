@@ -30,7 +30,7 @@ const pad = (x: number) => String(x).padStart(3, '0');
       <section class="pane" data-pane="0">
         <div class="pane-h"><h2>عن سورة {s.name}</h2><div class="tags" style="margin-top:8px"><span class="tag">{s.type}</span><span class="tag">{ar(s.ayat)} آية</span><span class="tag">ترتيبها في المصحف {ar(n)}</span></div></div>
         {info.names && <div class="card"><h3>أسماؤها</h3><p>{info.names.join('، ')}</p></div>}
-        {info.maqasid && <div class="card"><h3>مقاصدها</h3><ul style="margin:0;padding-inline-start:22px">{info.maqasid.map((m) => <li>{m}</li>)}</ul><p class="meta">تلخيص تحريري، يُوثّق لاحقًا.</p></div>}
+        {info.maqasid && !sEntries.some((e) => e.kind === 'maqsad') && <div class="card"><h3>مقاصدها</h3><ul style="margin:0;padding-inline-start:22px">{info.maqasid.map((m) => <li>{m}</li>)}</ul><p class="meta">تلخيص تحريري، يُوثّق لاحقًا.</p></div>}
         {sEntries.map((e) => <EntryCard e={e} />)}
         {!info.names && !sEntries.length && <div class="card empty">لم تُدخل مادة هذه السورة بعد. اضغط أي آية لتراها هنا، وستظهر علومها حين تُدخل.</div>}
         {panes.length > 0 && <div class="card"><h3>آيات لها مادة</h3><div class="tags" style="margin-top:6px">{panes.map((p) => <a class="tag" href={`#a${p.a.a}`}>الآية {ar(p.a.a)} · {ar(p.es.length)}</a>)}</div></div>}

@@ -3,6 +3,7 @@
 import { KINDS, ROLES, books, ar, refName, url, isSurahAnchor, surahByNum, type Entry } from '../lib/data';
 interface Props { e: Entry; here?: string; showAnchors?: boolean }
 const { e, here, showAnchors = true } = Astro.props;
+const LONG = 420, CUT = 260; // النقل الطويل يُختصر ويُفتح عند الطلب
 const k = KINDS[e.kind];
 const others = e.anchors.filter((x) => !(here && !isSurahAnchor(x) && `${x.s}:${x.a}` === here));
 const label = (x: any) => isSurahAnchor(x) ? `سورة ${surahByNum.get(x.s)?.name}` : refName(`${x.s}:${x.a}${x.to ? '-' + x.to : ''}`);
@@ -19,7 +20,9 @@ const href = (x: any) => isSurahAnchor(x) ? url.surah(x.s) : url.ayah(x.s, x.a);
   {e.evidence?.map((v) => {
     const b = books[v.book];
     return <div class="naql">
-      {v.text && <p class="naql-text">«{v.text}»</p>}
+      {v.text && (v.text.length > LONG
+        ? <details class="naql-more"><summary><span class="naql-text">«{v.text.slice(0, v.text.lastIndexOf(' ', CUT))} …»</span> <span class="meta">النص كاملًا</span></summary><p class="naql-text">«{v.text}»</p></details>
+        : <p class="naql-text">«{v.text}»</p>)}
       <div class="src"><b>{b?.title ?? v.book}</b>{b?.death && ` (ت ${ar(b.death)}هـ)`}{v.loc && `، ${b?.cite ? b.cite + ' ' : ''}${ar(v.loc)}`}{v.speaker && ` · ${v.speaker}`}{v.verified && <span class="ok"> · روجع على النص</span>}</div>
       {v.note && <div class="meta">{v.note}</div>}
     </div>;

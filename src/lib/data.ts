@@ -57,7 +57,10 @@ export const books = readJson('books.json') as Record<string, Book>;
 export const surahInfo = readJson('surahs/index.json') as Record<string, SurahInfo>;
 export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
   .filter((f) => f.endsWith('.json')).sort()
-  .flatMap((f) => readJson(`entries/${f}`) as Entry[]);
+  .flatMap((f) => readJson(`entries/${f}`) as Entry[])
+  // مقاصد السور: ملف لكل سورة (content/maqasid/NNN.json) فيه مدخل واحد بنقول مصادره
+  .concat(fs.readdirSync(path.join(CONTENT, 'maqasid')).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => readJson(`maqasid/${f}`) as Entry));
 export const entryById = new Map(entries.map((e) => [e.id, e]));
 
 /** كل الآيات التي يغطيها الموضع. موضع بلا آية = السورة كلها. */
