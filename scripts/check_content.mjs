@@ -11,6 +11,7 @@ const files = [
   ...fs.readdirSync('content/entries').filter((f) => f.endsWith('.json')).map((f) => `entries/${f}`),
   ...fs.readdirSync('content/maqasid').filter((f) => f.endsWith('.json')).map((f) => `maqasid/${f}`),
   ...fs.readdirSync('content/munasabat').filter((f) => f.endsWith('.json')).map((f) => `munasabat/${f}`),
+  ...fs.readdirSync('content/mutashabih').filter((f) => f.endsWith('.json')).map((f) => `mutashabih/${f}`),
 ];
 for (const f of files) {
   let list;

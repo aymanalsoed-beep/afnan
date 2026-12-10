@@ -1,5 +1,6 @@
 ---
 // بطاقة مدخل واحد من مداخل أفنان: العلم، والعنوان، والخلاصة، والأقوال، والنقول بمصادرها، والمواضع الأخرى.
+import MutCompare from './MutCompare.astro';
 import { KINDS, ROLES, books, ar, refName, url, isSurahAnchor, surahByNum, type Entry } from '../lib/data';
 interface Props { e: Entry; here?: string; showAnchors?: boolean }
 const { e, here, showAnchors = true } = Astro.props;
@@ -14,6 +15,7 @@ const href = (x: any) => isSurahAnchor(x) ? url.surah(x.s) : url.ayah(x.s, x.a);
     <span class={`status ${e.status}`}>{e.status === 'reviewed' ? 'موثّق' : 'مسودة'}</span>
     <span class="ttl">{e.title}</span></h3>
   {e.event && <p><b>الحادثة:</b> {e.event as string}</p>}
+  {e.kind === 'mutashabih' && <MutCompare e={e} here={here} />}
   {e.summary && <p>{e.summary}</p>}
   {e.aqwal && <ul class="aqwal">{e.aqwal.map((q) => <li class={q.rajih ? 'rajih' : undefined}><b>{q.text}</b>{q.by && <span class="meta"> — {q.by}</span>}{q.rajih && <span class="meta"> (الأرجح)</span>}</li>)}</ul>}
   {e.term_note && <div class="note">{e.term_note as string}</div>}
@@ -27,5 +29,5 @@ const href = (x: any) => isSurahAnchor(x) ? url.surah(x.s) : url.ayah(x.s, x.a);
       {v.note && <div class="meta">{v.note}</div>}
     </div>;
   })}
-  {showAnchors && others.length > 0 && <div class="rel"><span class="meta">المواضع:</span>{others.map((x) => <a class="tag" href={href(x)}>{label(x)}{x.role && ROLES[x.role] && !['main','from','to'].includes(x.role) ? ` · ${ROLES[x.role]}` : ''}</a>)}</div>}
+  {showAnchors && others.length > 0 && !(e.kind === 'mutashabih' && e.anchors.length > 1) && <div class="rel"><span class="meta">المواضع:</span>{others.map((x) => <a class="tag" href={href(x)}>{label(x)}{x.role && ROLES[x.role] && !['main','from','to'].includes(x.role) ? ` · ${ROLES[x.role]}` : ''}</a>)}</div>}
 </article>
