@@ -1,0 +1,3 @@
+[
+{"id": "sabab-107-1-2", "kind": "sabab", "title": "«أرأيت الذي يكذب بالدين»", "status": "draft", "sigha": "sarih", "summary": "قيل نزلت في العاص بن وائل، وقيل في أبي سفيان حين قرع يتيما بعصا.", "anchors": [{"s": 107, "a": 1, "to": 2}], "evidence": [{"book": "wahidi", "loc": "ص465", "speaker": "مقاتل والكلبي", "text": "نزلت في العاص بن وائل السهمي", "verified": true}, {"book": "wahidi", "loc": "ص465", "speaker": "ابن جريج", "text": "فأتاهم يتيم فسأله شيئا فقرعه بعصا", "verified": true}]}
+]
