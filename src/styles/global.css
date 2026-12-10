@@ -158,3 +158,9 @@ dl.kv dt { color: var(--ink-muted); } dl.kv dd { margin: 0; }
   .txt { font-size: 24px; }
   .card { padding: var(--space-3) var(--space-4); }
 }
+.naql.daraja { border-top-style: dotted; }
+.naql.daraja .naql-text { font-size: 17px; }
+.daraja-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--c) 10%, transparent); }
+.daraja-badge.daif, .daraja-badge.daif_jiddan, .daraja-badge.nohukm { background: color-mix(in srgb, #A0762A 14%, transparent); }
+.daraja-badge.mawdu { background: color-mix(in srgb, #B5485D 16%, transparent); }
+.warn { border-inline-start: 4px solid #B5485D; background: color-mix(in srgb, #B5485D 8%, transparent); padding: var(--space-2) var(--space-3); margin: var(--space-2) 0; border-radius: 6px; }

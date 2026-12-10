@@ -11,7 +11,11 @@ const files = [
   ...fs.readdirSync('content/entries').filter((f) => f.endsWith('.json')).map((f) => `entries/${f}`),
   ...fs.readdirSync('content/maqasid').filter((f) => f.endsWith('.json')).map((f) => `maqasid/${f}`),
   ...fs.readdirSync('content/munasabat').filter((f) => f.endsWith('.json')).map((f) => `munasabat/${f}`),
+  ...fs.readdirSync('content/fadail').filter((f) => f.endsWith('.json')).map((f) => `fadail/${f}`),
 ];
+const LEVELS = ['sahih', 'hasan', 'mukhtalaf', 'daif', 'daif_jiddan', 'mawdu', 'mawquf', 'mursal', 'nohukm'];
+// درجة تثبتها عبارة المصدر نفسه (كقول السيوطي «موقوفًا» أو «من مرسل فلان» أو «فإنه موضوع»)
+const SELF = { mawquf: 'موقوف', mursal: 'مرسل', mawdu: 'موضوع' };
 for (const f of files) {
   let list;
   try { list = JSON.parse(fs.readFileSync(`content/${f}`, 'utf8')); } catch (e) { errs.push(`${f}: JSON غير صالح (${e.message})`); continue; }
@@ -31,6 +35,13 @@ for (const f of files) {
       if (x.role && !ROLES.includes(x.role)) errs.push(`${at}: دور غير معروف «${x.role}»`);
     }
     for (const v of e.evidence ?? []) if (!books[v.book]) errs.push(`${at}: مصدر غير معرّف في books.json «${v.book}»`);
+    for (const v of e.evidence ?? []) if (v.role && v.role !== 'daraja') errs.push(`${at}: دور نقل غير معروف «${v.role}»`);
+    if (e.kind === 'fadl' && f.startsWith('fadail/')) {
+      if (!LEVELS.includes(e.daraja?.level)) errs.push(`${at}: درجة الحديث مفقودة أو غير معروفة`);
+      else if (e.daraja.level !== 'nohukm' && !(e.evidence ?? []).some((v) => v.role === 'daraja' || ['bukhari', 'muslim'].includes(v.book)
+        || (SELF[e.daraja.level] && v.text?.includes(SELF[e.daraja.level]))))
+        errs.push(`${at}: درجة بلا حكم منسوب لمحدث ولا رواية في الصحيحين`);
+    }
   }
 }
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
