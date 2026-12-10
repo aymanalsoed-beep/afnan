@@ -1,0 +1,4 @@
+[
+{"id": "sabab-30-1-3", "kind": "sabab", "title": "«الم غلبت الروم»: غلبة فارس", "status": "draft", "sigha": "sarih", "summary": "غلبت فارس الروم ففرح المشركون وشق ذلك على المسلمين، فنزلت.", "anchors": [{"s": 30, "a": 1, "to": 3}], "evidence": [{"book": "wahidi", "loc": "ص344", "speaker": "المفسرون", "text": "وقد ظهر إخواننا من أهل فارس على إخوانكم من الروم", "verified": true}]},
+{"id": "sabab-30-1-4", "kind": "sabab", "title": "«الم غلبت الروم»: ظهور الروم يوم بدر", "status": "draft", "sigha": "sarih", "summary": "لما كان يوم بدر ظهرت الروم على فارس فأعجب المؤمنون، فنزلت.", "anchors": [{"s": 30, "a": 1, "to": 4}], "evidence": [{"book": "wahidi", "loc": "ص344", "speaker": "أبو سعيد الخدري", "text": "لما كان يوم بدر ظهرت الروم على فارس، فأعجب المؤمنون بذلك", "verified": true}, {"book": "wahidi", "loc": "ص344", "role": "daraja", "text": "في إسناده عطية العوفي وهو ضعيف", "verified": true, "speaker": "المحقق عصام الحميدان"}]}
+]
