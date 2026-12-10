@@ -23,7 +23,7 @@ const href = (x: any) => isSurahAnchor(x) ? url.surah(x.s) : url.ayah(x.s, x.a);
       {v.text && (v.text.length > LONG
         ? <details class="naql-more"><summary><span class="naql-text">«{v.text.slice(0, v.text.lastIndexOf(' ', CUT))} …»</span> <span class="meta">النص كاملًا</span></summary><p class="naql-text">«{v.text}»</p></details>
         : <p class="naql-text">«{v.text}»</p>)}
-      <div class="src"><b>{b?.title ?? v.book}</b>{b?.death && ` (ت ${ar(b.death)}هـ)`}{v.loc && `، ${b?.cite ? b.cite + ' ' : ''}${ar(v.loc)}`}{v.speaker && ` · ${v.speaker}`}{v.verified && <span class="ok"> · روجع على النص</span>}</div>
+      <div class="src"><a class="book" href={`${url.page('المصادر')}#b-${v.book}`} title={b?.tahqiq ? `الطبعة المعتمدة: ${b.tahqiq}` : undefined}><b>{b?.title ?? v.book}</b></a>{b?.death && ` (ت ${ar(b.death)}هـ)`}{v.loc && `، ${b?.cite ? b.cite + ' ' : ''}${ar(v.loc)}`}{v.speaker && ` · ${v.speaker}`}{v.verified && <span class="ok"> · روجع على النص</span>}</div>
       {v.note && <div class="meta">{v.note}</div>}
     </div>;
   })}
