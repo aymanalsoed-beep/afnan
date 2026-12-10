@@ -11,6 +11,7 @@ const files = [
   ...fs.readdirSync('content/entries').filter((f) => f.endsWith('.json')).map((f) => `entries/${f}`),
   ...fs.readdirSync('content/maqasid').filter((f) => f.endsWith('.json')).map((f) => `maqasid/${f}`),
   ...fs.readdirSync('content/munasabat').filter((f) => f.endsWith('.json')).map((f) => `munasabat/${f}`),
+  ...fs.readdirSync('content/naskh').filter((f) => f.endsWith('.json')).map((f) => `naskh/${f}`),
 ];
 for (const f of files) {
   let list;
@@ -30,6 +31,7 @@ for (const f of files) {
       else for (const a of [x.a, x.to].filter((v) => v != null)) if (a < 1 || a > ayatCount[x.s]) errs.push(`${at}: الآية ${x.s}:${a} خارج السورة`);
       if (x.role && !ROLES.includes(x.role)) errs.push(`${at}: دور غير معروف «${x.role}»`);
     }
+    if (e.kind === 'naskh' && e.verdict && !['muhkam', 'mansukh', 'takhsis', 'muhtamal'].includes(e.verdict)) errs.push(`${at}: الحكم muhkam أو mansukh أو takhsis أو muhtamal`);
     for (const v of e.evidence ?? []) if (!books[v.book]) errs.push(`${at}: مصدر غير معرّف في books.json «${v.book}»`);
   }
 }
