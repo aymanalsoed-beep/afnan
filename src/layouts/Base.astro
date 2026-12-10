@@ -1,0 +1,68 @@
+---
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import { url } from '../lib/data';
+
+interface Props { title?: string; description?: string; section?: string }
+const { title, description = 'أفنان: علوم القرآن آيةً آية. أسباب النزول والمكي والمدني والناسخ والمنسوخ والمناسبات والمتشابه والمشكل والفضائل، موثقة من مصادرها. من منصة مثابة.', section } = Astro.props;
+const fullTitle = title ? `${title} · أفنان` : 'أفنان · علوم القرآن';
+const nav = [
+  ['surahs', 'السور', url.home() + '#suwar'],
+  ['sciences', 'العلوم', url.page('العلوم')],
+  ['sources', 'المصادر', url.page('المصادر')],
+  ['about', 'عن أفنان', url.page('عن')],
+];
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" href={url.asset('favicon.svg')} type="image/svg+xml" />
+  <link rel="apple-touch-icon" href={url.asset('icon-512.png')} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zain:wght@400;700;800&family=El+Messiri:wght@500;700&family=Amiri+Quran&family=Amiri:wght@400;700&display=swap" />
+  <!-- خط «زين» يرسم الأرقام المشرقية بأشكال لاتينية، فتُؤخذ الأرقام وحدها من IBM Plex Sans Arabic (كما في فسر) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&text=%D9%A0%D9%A1%D9%A2%D9%A3%D9%A4%D9%A5%D9%A6%D9%A7%D9%A8%D9%A9%D9%AC&display=swap" />
+  <meta name="theme-color" content="#1F4D3A" />
+  <script is:inline>
+    (function () {
+      var t = null; try { t = localStorage.getItem('afnan-theme'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <header class="hdr">
+    <div class="hdr-in">
+      <a class="brand" href={url.home()} aria-label="أفنان: الصفحة الرئيسة"><Logo size={42} /><b>أفنان</b></a>
+      <nav class="nav" aria-label="أقسام الموقع">
+        {nav.map(([id, label, href]) => <a href={href} aria-current={section === id ? 'page' : undefined}>{label}</a>)}
+      </nav>
+      <div class="hdr-tools">
+        <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الليلي">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main><slot /></main>
+  <footer class="ftr">
+    <div class="ftr-in">
+      <span>أفنان من منصة «مثابة»، مع مرقوم ومكنز وفسر.</span>
+      <span>نص القرآن وخطه من مجمع الملك فهد · الإعراب والبلاغة والغريب في «فسر» · <a href={url.page('المصادر')}>المصادر</a></span>
+    </div>
+  </footer>
+  <script is:inline>
+    document.getElementById('theme').addEventListener('click', function () {
+      var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+      try { localStorage.setItem('afnan-theme', t); } catch (e) {}
+    });
+  </script>
+</body>
+</html>

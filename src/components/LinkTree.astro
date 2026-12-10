@@ -1,0 +1,35 @@
+---
+// خريطة الأغصان: الآية جذع، وكل صلة غصن بلون علمها ينتهي بورقة واسم الآية الأخرى.
+import { KINDS, refName, ayahText, url, type Link } from '../lib/data';
+interface Props { links: Link[] }
+const { links } = Astro.props;
+const W = 440, H = 250, rx = W / 2, ry = H - 16, n = links.length;
+const nodes = links.map((l, i) => {
+  const x = n === 1 ? W * 0.68 : 50 + (W - 100) * (i / (n - 1));
+  const y = 46 + (i % 2) * 44;
+  const cx = rx + (x - rx) * 0.12, cy = ry - (ry - y) * 0.8;
+  const ang = (Math.atan2(y - cy, x - cx) * 180) / Math.PI;
+  const [s, a] = l.to.split(':');
+  return { ...l, x, y, cx, cy, ang, href: url.ayah(+s, parseInt(a)), c: KINDS[l.kind].color };
+});
+const kinds = [...new Set(links.map((l) => l.kind))];
+---
+<section class="card tree">
+  <h3>روابط بين الآيات</h3>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="خريطة أغصان الروابط">
+    <path d={`M${rx} ${H} L${rx} ${ry}`} stroke="var(--icon-tile)" stroke-width="8" stroke-linecap="round" />
+    {nodes.map((d) => <>
+      <path class="br" d={`M${rx} ${ry} Q${d.cx} ${d.cy} ${d.x} ${d.y}`} stroke={d.c} stroke-width="4" fill="none" stroke-linecap="round" />
+      <g transform={`translate(${d.x} ${d.y}) rotate(${d.ang})`}><path d="M0 0 A15 15 0 0 1 28 0 A15 15 0 0 1 0 0Z" fill={d.c} /></g>
+      <a href={d.href}><text x={d.x} y={d.y - 20} text-anchor="middle" font-size="15">{refName(d.to)}</text></a>
+    </>)}
+    <circle cx={rx} cy={ry} r="11" fill="var(--icon-leaf)" stroke="var(--icon-tile)" stroke-width="3" />
+  </svg>
+  <div class="tags" style="margin:6px 0 4px">{kinds.map((k) => <span class="meta"><span class="dot" style={`--c:${KINDS[k].color}`}></span> {KINDS[k].name}</span>)}</div>
+  {nodes.map((d) => (
+    <div class="lk" style={`--c:${d.c}`}>
+      <span class="tag">{KINDS[d.kind].name}</span>
+      <div><a href={d.href}><b>{refName(d.to)}</b></a>{d.note && <span class="meta"> · {d.note}</span>}<div class="q">{ayahText(d.to)}</div><div class="meta">{d.entry.title}</div></div>
+    </div>
+  ))}
+</section>

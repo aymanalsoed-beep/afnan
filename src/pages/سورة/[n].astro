@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import EntryCard from '../../components/EntryCard.astro';
+import LinkTree from '../../components/LinkTree.astro';
+import { surahs, surahByNum, ayatOf, entriesByAyah, surahEntries, surahInfo, linksOf, KINDS, url, ar } from '../../lib/data';
+export function getStaticPaths() { return surahs.map((s) => ({ params: { n: String(s.n) } })); }
+const n = Number(Astro.params.n);
+const s = surahByNum.get(n)!;
+const list = ayatOf(n);
+const info = surahInfo[String(n)] ?? {};
+const sEntries = surahEntries.get(n) ?? [];
+const panes = list.filter((a) => entriesByAyah.has(a.id)).map((a) => ({ a, es: entriesByAyah.get(a.id)!, links: linksOf(a.id) }));
+const prev = surahByNum.get(n - 1), next = surahByNum.get(n + 1);
+const pad = (x: number) => String(x).padStart(3, '0');
+---
+<Base title={`سورة ${s.name}`} section="surahs" description={`علوم القرآن في سورة ${s.name}: أسباب النزول والمكي والمدني والناسخ والمنسوخ والمناسبات وغيرها، آيةً آية.`}>
+  <Crumbs items={[['السور', url.home() + '#suwar'], [`سورة ${s.name}`]]} />
+  <div class="sura">
+    <section class="mus" aria-label={`نص سورة ${s.name}`}>
+      <div class="mus-h"><div class="sn" aria-hidden="true">{`surah${pad(n)}`}</div><h1 class="sr">سورة {s.name}</h1><div class="meta">{ar(n)} · {s.type} · {ar(s.ayat)} آية</div></div>
+      <div class="frame"><div>
+        {s.bismillah && <div class="bsm">{s.bismillah}</div>}
+        <p class="txt">{list.map((a) => <><a class={`ay${entriesByAyah.has(a.id) ? ' has' : ''}`} id={`a${a.a}`} href={`#a${a.a}`} data-a={a.a} data-t={a.t}>{a.t} <span class="end">{'۝' + ar(a.a)}</span></a>{' '}</>)}</p>
+      </div></div>
+      <div class="legend meta"><span><i></i>آية لها مادة في أفنان</span><span>اضغط أي آية لترى علومها</span></div>
+    </section>
+
+    <aside class="pane-wrap" aria-live="polite">
+      <section class="pane" data-pane="0">
+        <div class="pane-h"><h2>عن سورة {s.name}</h2><div class="tags" style="margin-top:8px"><span class="tag">{s.type}</span><span class="tag">{ar(s.ayat)} آية</span><span class="tag">ترتيبها في المصحف {ar(n)}</span></div></div>
+        {info.names && <div class="card"><h3>أسماؤها</h3><p>{info.names.join('، ')}</p></div>}
+        {info.maqasid && <div class="card"><h3>مقاصدها</h3><ul style="margin:0;padding-inline-start:22px">{info.maqasid.map((m) => <li>{m}</li>)}</ul><p class="meta">تلخيص تحريري، يُوثّق لاحقًا.</p></div>}
+        {sEntries.map((e) => <EntryCard e={e} />)}
+        {!info.names && !sEntries.length && <div class="card empty">لم تُدخل مادة هذه السورة بعد. اضغط أي آية لتراها هنا، وستظهر علومها حين تُدخل.</div>}
+        {panes.length > 0 && <div class="card"><h3>آيات لها مادة</h3><div class="tags" style="margin-top:6px">{panes.map((p) => <a class="tag" href={`#a${p.a.a}`}>الآية {ar(p.a.a)} · {ar(p.es.length)}</a>)}</div></div>}
+      </section>
+      {panes.map((p) => (
+        <section class="pane" data-pane={p.a.a} hidden>
+          <div class="pane-h"><h2>سورة {s.name} · الآية {ar(p.a.a)}</h2><div class="q">{p.a.t}</div>
+            <div class="tags" style="margin-top:6px">{[...new Set(p.es.map((e) => e.kind))].map((k) => <span class="tag">{KINDS[k].name}</span>)}<a class="tag" href="#s">عن السورة ←</a></div></div>
+          {p.es.map((e) => <EntryCard e={e} here={p.a.id} showAnchors={false} />)}
+          {p.links.length > 0 && <LinkTree links={p.links} />}
+        </section>
+      ))}
+      <section class="pane" data-pane="x" hidden>
+        <div class="pane-h"><h2 id="x-h"></h2><div class="q" id="x-q"></div><div class="tags" style="margin-top:6px"><a class="tag" href="#s">عن السورة ←</a></div></div>
+        <div class="card empty">لم تُدخل مادة هذه الآية بعد. ستظهر هنا علومها حين تُدخل.</div>
+      </section>
+    </aside>
+  </div>
+  <nav class="pager">
+    {prev ? <a href={url.surah(prev.n)}>→ سورة {prev.name}</a> : <span></span>}
+    {next ? <a href={url.surah(next.n)}>سورة {next.name} ←</a> : <span></span>}
+  </nav>
+  <script is:inline define:vars={{ name: s.name }}>
+    {
+      const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+      const panes = [...document.querySelectorAll('.pane')];
+      const wrap = document.querySelector('.pane-wrap');
+      const show = () => {
+        const m = /^#a(\d+)$/.exec(location.hash);
+        const a = m ? m[1] : '0';
+        let key = a;
+        if (!panes.some((p) => p.dataset.pane === a)) {
+          key = 'x';
+          const el = document.getElementById('a' + a);
+          document.getElementById('x-h').textContent = 'سورة ' + name + ' · الآية ' + ar(a);
+          document.getElementById('x-q').textContent = el ? el.dataset.t : '';
+        }
+        panes.forEach((p) => (p.hidden = p.dataset.pane !== key));
+        document.querySelectorAll('.ay.on').forEach((x) => x.classList.remove('on'));
+        if (m) document.getElementById('a' + a)?.classList.add('on');
+        wrap.scrollTop = 0;
+        if (m && matchMedia('(max-width: 960px)').matches) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      document.addEventListener('click', (e) => {
+        const ay = e.target.closest('.ay');
+        if (ay && matchMedia('(min-width: 961px)').matches) { e.preventDefault(); history.replaceState(null, '', '#a' + ay.dataset.a); show(); }
+      });
+      addEventListener('hashchange', show);
+      show();
+    }
+  </script>
+</Base>

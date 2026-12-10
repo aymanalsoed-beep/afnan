@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { KINDS, entries, url, ar } from '../lib/data';
+const desc: Record<string, string> = {
+  sabab: 'الحادثة أو السؤال الذي نزلت الآية بسببه، بروايته ودرجتها، وصيغته صريحة أو محتملة.',
+  makan: 'مكان النزول وزمانه: مكية السورة أو مدنيتها، والآيات المستثناة، وأقوال العلماء.',
+  naskh: 'الآية المنسوخة وناسختها، ونوع النسخ، ومعنى النسخ عند القائل.',
+  munasaba: 'صلة الآية بما قبلها وبعدها، والسورة بجارتيها، وأول السورة بآخرها.',
+  mutashabih: 'المواضع المتشابهة لفظًا، والفرق بينها، وتوجيه كل موضع.',
+  mushkil: 'ما يوهم التعارض أو يُشكل معناه، وجواب أهل العلم عنه.',
+  hukm: 'الآيات التي تُستنبط منها الأحكام، وأقوال المذاهب فيها.',
+  ijaz: 'وجوه الإعجاز في الآية أو السورة.',
+  fadl: 'ما صح في فضل السورة أو الآية.',
+  maqsad: 'مقاصد السور ومقاطعها.',
+  link: 'صلات بين آيتين لا تدخل في نوع مما سبق: تفسير آية بآية، والمجمل والمبين، والنظائر.',
+};
+---
+<Base title="العلوم" section="sciences">
+  <Crumbs items={[['الرئيسة', url.home()], ['العلوم']]} />
+  <h1>علوم القرآن في أفنان</h1>
+  <p class="meta" style="max-width:40em">الإعراب والبلاغة والغريب والتفسير في «فسر»، والقراءات في «مكنز»، والرسم والعد في «مرقوم». وما سوى ذلك من علوم القرآن هنا.</p>
+  <div class="grid" style="--min:280px;margin-top:24px">
+    {Object.entries(KINDS).map(([k, v]) => { const c = entries.filter((e) => e.kind === k).length; return (
+      <a class="tile ilm" href={url.kind(k)} style={`--c:${v.color}`}><span class="dot"></span><div><div class="big">{v.name}</div><p style="margin:2px 0">{desc[k]}</p><div class="meta">{c ? `${ar(c)} مدخل` : 'قريبًا'}</div></div></a>); })}
+  </div>
+</Base>

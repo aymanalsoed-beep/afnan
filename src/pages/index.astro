@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import { surahs, entries, KINDS, surahCount, url, ar } from '../lib/data';
+const counts = Object.fromEntries(Object.keys(KINDS).map((k) => [k, entries.filter((e) => e.kind === k).length]));
+const withContent = surahs.filter((s) => surahCount(s.n) > 0);
+---
+<Base section="surahs">
+  <section class="hero">
+    <div>
+      <h1>علوم القرآن، آيةً آية</h1>
+      <p>اضغط أي آية فترى ما يتصل بها من علوم القرآن: سبب نزولها، ومكيّها ومدنيّها، وناسخها ومنسوخها، ومناسبتها لما حولها، ومتشابهها ومشكلها وفضلها، وخريطة أغصان تصلها بأخواتها من الآيات. كل ذلك موثّق من مصادره.</p>
+      <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px">
+        <a class="btn btn-primary" href={url.surah(withContent[0]?.n ?? 1)}>ابدأ من سورة {withContent[0]?.name ?? 'الفاتحة'}</a>
+        <a class="btn" href={url.page('العلوم')}>تصفّح العلوم</a>
+      </p>
+      <p class="meta">المادة تُدخل على مراحل. فيها الآن {ar(entries.length)} مدخلًا في {ar(withContent.length)} سور.</p>
+    </div>
+    <div class="hero-art"><Logo size={360} /></div>
+  </section>
+
+  <section class="sect">
+    <div class="sect-h"><h2>العلوم</h2><a href={url.page('العلوم')}>كل العلوم</a></div>
+    <div class="grid" style="--min:220px">
+      {Object.entries(KINDS).map(([k, v]) => (
+        <a class="tile ilm" href={url.kind(k)} style={`--c:${v.color}`}><span class="dot"></span><div><div class="big">{v.name}</div><div class="meta">{counts[k] ? `${ar(counts[k])} مدخل` : 'قريبًا'}</div></div></a>
+      ))}
+    </div>
+  </section>
+
+  <section class="sect" id="suwar">
+    <div class="sect-h"><h2>سور القرآن</h2><span class="meta">السور المؤطّرة بالأخضر فيها مادة الآن</span></div>
+    <div class="grid" style="--min:150px">
+      {surahs.map((s) => { const c = surahCount(s.n); return (
+        <a class={`tile${c ? ' has' : ''}`} href={url.surah(s.n)}>
+          <div class="big">{s.name}</div>
+          <div class="meta">{ar(s.n)} · {s.type} · {ar(s.ayat)} آية{c ? ` · ${ar(c)} مدخل` : ''}</div>
+        </a>); })}
+    </div>
+  </section>
+</Base>

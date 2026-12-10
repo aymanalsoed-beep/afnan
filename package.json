@@ -1,0 +1,18 @@
+{
+  "name": "afnan",
+  "version": "1.0.0",
+  "description": "أفنان: علوم القرآن آيةً آية — من منصة مثابة",
+  "scripts": {
+    "data": "python3 scripts/build_quran.py",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "node scripts/check_content.mjs"
+  },
+  "license": "SEE LICENSE IN README.md",
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "private": true,
+  "type": "module"
+}
