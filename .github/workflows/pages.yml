@@ -24,7 +24,8 @@ jobs:
       - run: npm run check
       - run: npm run build
         env:
-          BASE: /afnan/
+          BASE: /
+          SITE: https://afnan.aaas.sa
       - uses: actions/configure-pages@v5
         with:
           enablement: true
