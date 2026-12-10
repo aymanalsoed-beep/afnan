@@ -1,0 +1,109 @@
+[
+ {
+  "id": "naskh-15-3",
+  "kind": "naskh",
+  "title": "«ذرهم يأكلوا ويتمتعوا»",
+  "status": "draft",
+  "verdict": "muhkam",
+  "summary": "قالوا نسخت بآية السيف، والتحقيق أنها وعيد لا ينافي القتال.",
+  "anchors": [
+   {
+    "s": 15,
+    "a": 3,
+    "role": "mansukh"
+   },
+   {
+    "s": 9,
+    "a": 5,
+    "role": "nasikh"
+   }
+  ],
+  "aqwal": [
+   {
+    "text": "منسوخة بآية السيف",
+    "by": "قوم"
+   },
+   {
+    "text": "وعيد محكم",
+    "by": "ابن الجوزي",
+    "rajih": true
+   }
+  ],
+  "evidence": [
+   {
+    "book": "musaffa",
+    "loc": "ص41",
+    "text": "قالوا نسخت بآية السيف والتحقيق أنها وعيد وذلك لا ينافي قتالهم",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "naskh-15-85",
+  "kind": "naskh",
+  "title": "«فاصفح الصفح الجميل»",
+  "status": "draft",
+  "verdict": "mansukh",
+  "summary": "قالوا: نسخ بآية السيف.",
+  "anchors": [
+   {
+    "s": 15,
+    "a": 85,
+    "role": "mansukh"
+   },
+   {
+    "s": 9,
+    "a": 5,
+    "role": "nasikh"
+   }
+  ],
+  "aqwal": [
+   {
+    "text": "منسوخة بآية السيف",
+    "by": "قوم"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "musaffa",
+    "loc": "ص41",
+    "text": "﴿فاصفح الصفح الجميل﴾ قالوا نسخ بآية السيف",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "naskh-15-94",
+  "kind": "naskh",
+  "title": "«وأعرض عن المشركين» (الحجر)",
+  "status": "draft",
+  "verdict": "mansukh",
+  "summary": "قالوا: نسخ بآية السيف.",
+  "anchors": [
+   {
+    "s": 15,
+    "a": 94,
+    "role": "mansukh"
+   },
+   {
+    "s": 9,
+    "a": 5,
+    "role": "nasikh"
+   }
+  ],
+  "aqwal": [
+   {
+    "text": "منسوخة بآية السيف",
+    "by": "قوم"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "musaffa",
+    "loc": "ص41",
+    "text": "﴿وأعرض عن المشركين﴾ قالوا نسخ بآية السيف",
+    "verified": true
+   }
+  ]
+ }
+]

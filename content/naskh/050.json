@@ -1,0 +1,36 @@
+[
+ {
+  "id": "naskh-50-45",
+  "kind": "naskh",
+  "title": "«وما أنت عليهم بجبار»",
+  "status": "draft",
+  "verdict": "mansukh",
+  "summary": "نسخ بآية السيف.",
+  "anchors": [
+   {
+    "s": 50,
+    "a": 45,
+    "role": "mansukh"
+   },
+   {
+    "s": 9,
+    "a": 5,
+    "role": "nasikh"
+   }
+  ],
+  "aqwal": [
+   {
+    "text": "منسوخة بآية السيف",
+    "by": "ابن الجوزي"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "musaffa",
+    "loc": "ص54",
+    "text": "﴿وما أنت عليهم بجبار﴾ نسخ بآية السيف",
+    "verified": true
+   }
+  ]
+ }
+]

@@ -1,0 +1,70 @@
+[
+ {
+  "id": "naskh-20-130",
+  "kind": "naskh",
+  "title": "«فاصبر على ما يقولون» (طه)",
+  "status": "draft",
+  "verdict": "mansukh",
+  "summary": "قيل: فاصبر على ما تسمع من أذاهم، ونسخ بآية السيف.",
+  "anchors": [
+   {
+    "s": 20,
+    "a": 130,
+    "role": "mansukh"
+   },
+   {
+    "s": 9,
+    "a": 5,
+    "role": "nasikh"
+   }
+  ],
+  "aqwal": [
+   {
+    "text": "منسوخة بآية السيف",
+    "by": "قيل"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "musaffa",
+    "loc": "ص43",
+    "text": "قيل فاصبر على ما تسمع من أذاهم ونسخ بآية السيف",
+    "verified": true
+   }
+  ]
+ },
+ {
+  "id": "naskh-20-135",
+  "kind": "naskh",
+  "title": "«قل كل متربص فتربصوا»",
+  "status": "draft",
+  "verdict": "mansukh",
+  "summary": "قال بعض المفسرين: نسخت بآية السيف.",
+  "anchors": [
+   {
+    "s": 20,
+    "a": 135,
+    "role": "mansukh"
+   },
+   {
+    "s": 9,
+    "a": 5,
+    "role": "nasikh"
+   }
+  ],
+  "aqwal": [
+   {
+    "text": "منسوخة بآية السيف",
+    "by": "بعض المفسرين"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "musaffa",
+    "loc": "ص43",
+    "text": "قال بعض المفسرين نسخت بآية السيف",
+    "verified": true
+   }
+  ]
+ }
+]

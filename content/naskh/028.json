@@ -1,0 +1,36 @@
+[
+ {
+  "id": "naskh-28-55",
+  "kind": "naskh",
+  "title": "«لنا أعمالنا ولكم أعمالكم» (القصص)",
+  "status": "draft",
+  "verdict": "mansukh",
+  "summary": "قال الأكثرون: نسختها آية السيف.",
+  "anchors": [
+   {
+    "s": 28,
+    "a": 55,
+    "role": "mansukh"
+   },
+   {
+    "s": 9,
+    "a": 5,
+    "role": "nasikh"
+   }
+  ],
+  "aqwal": [
+   {
+    "text": "منسوخة بآية السيف",
+    "by": "الأكثرون"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "musaffa",
+    "loc": "ص47",
+    "text": "قال الأكثرون نسختها آية السيف",
+    "verified": true
+   }
+  ]
+ }
+]
