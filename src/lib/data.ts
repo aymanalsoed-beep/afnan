@@ -60,7 +60,10 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
   .flatMap((f) => readJson(`entries/${f}`) as Entry[])
   // مقاصد السور: ملف لكل سورة (content/maqasid/NNN.json) فيه مدخل واحد بنقول مصادره
   .concat(fs.readdirSync(path.join(CONTENT, 'maqasid')).filter((f) => f.endsWith('.json')).sort()
-    .map((f) => readJson(`maqasid/${f}`) as Entry));
+    .map((f) => readJson(`maqasid/${f}`) as Entry))
+  // تناسب السور: ملف لكل سورة (content/munasabat/NNN.json) فيه مناسبتها لما قبلها بنقول مصادرها
+  .concat(fs.readdirSync(path.join(CONTENT, 'munasabat')).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => readJson(`munasabat/${f}`) as Entry));
 export const entryById = new Map(entries.map((e) => [e.id, e]));
 
 /** كل الآيات التي يغطيها الموضع. موضع بلا آية = السورة كلها. */

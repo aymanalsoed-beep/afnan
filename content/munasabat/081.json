@@ -1,0 +1,26 @@
+{
+ "id": "mun-80-81",
+ "kind": "munasaba",
+ "scope": "surah_surah",
+ "title": "عبس والتكوير",
+ "status": "draft",
+ "summary": "لما ذُكرت الصاخة في عبس، كان مظنة السؤال عن وقتها، فجاءت التكوير بأشراطها.",
+ "anchors": [
+  {
+   "s": 80,
+   "role": "from"
+  },
+  {
+   "s": 81,
+   "role": "to"
+  }
+ ],
+ "evidence": [
+  {
+   "book": "gharnati",
+   "loc": "ص358",
+   "text": "كان مظنة لاستفهام السائل عن الوقوع ومتى يكون فقال تعالى: …",
+   "verified": true
+  }
+ ]
+}

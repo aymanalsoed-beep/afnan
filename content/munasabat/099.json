@@ -1,0 +1,26 @@
+{
+ "id": "mun-98-99",
+ "kind": "munasaba",
+ "scope": "surah_surah",
+ "title": "البينة والزلزلة",
+ "status": "draft",
+ "summary": "وردت الزلزلة عقب البينة لتبيّن حصول جزاء الفريقين ومآل الصنفين.",
+ "anchors": [
+  {
+   "s": 98,
+   "role": "from"
+  },
+  {
+   "s": 99,
+   "role": "to"
+  }
+ ],
+ "evidence": [
+  {
+   "book": "gharnati",
+   "loc": "ص373",
+   "text": "وردت عقب سورة البينة ليبين بها حصول جزاء الفريقين ومآل الصنفين …",
+   "verified": true
+  }
+ ]
+}

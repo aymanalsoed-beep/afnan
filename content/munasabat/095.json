@@ -1,0 +1,26 @@
+{
+ "id": "mun-94-95",
+ "kind": "munasaba",
+ "scope": "surah_surah",
+ "title": "الشرح والتين",
+ "status": "draft",
+ "summary": "التين موضحة ومتمّمة للمقصود في السورتين قبلها.",
+ "anchors": [
+  {
+   "s": 94,
+   "role": "from"
+  },
+  {
+   "s": 95,
+   "role": "to"
+  }
+ ],
+ "evidence": [
+  {
+   "book": "gharnati",
+   "loc": "ص369",
+   "text": "هذه سورة موضحة ومتممة للمقصود في السورتين قبلها …",
+   "verified": true
+  }
+ ]
+}

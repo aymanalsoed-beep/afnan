@@ -1,0 +1,26 @@
+{
+ "id": "mun-81-82",
+ "kind": "munasaba",
+ "scope": "surah_surah",
+ "title": "التكوير والانفطار",
+ "status": "draft",
+ "summary": "الانفطار كأنها من تمام التكوير لاتحاد القصد.",
+ "anchors": [
+  {
+   "s": 81,
+   "role": "from"
+  },
+  {
+   "s": 82,
+   "role": "to"
+  }
+ ],
+ "evidence": [
+  {
+   "book": "gharnati",
+   "loc": "ص358",
+   "text": "هذه السورة كأنها من تمام سورة التكوير لاتحاد القصد فاتصالها بها واضح",
+   "verified": true
+  }
+ ]
+}
