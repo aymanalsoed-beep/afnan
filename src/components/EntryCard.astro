@@ -31,10 +31,9 @@ const allQuran = e.scope === 'quran'; // مدخل يعم سور القرآن ك�
   {e.term_note && <div class="note">{e.term_note as string}</div>}
   {e.evidence?.map((v) => {
     const b = books[v.book];
+    const read = locHref(v.book, v.loc, v.text); // موضع النقل في نص الكتاب داخل أفنان
     return <div class={v.role === 'daraja' ? 'naql daraja' : 'naql'}>
       {v.role === 'daraja' && <div class="meta"><b>درجة الرواية</b></div>}
-    const read = locHref(v.book, v.loc, v.text); // موضع النقل في نص الكتاب داخل أفنان
-    return <div class="naql">
       {v.text && (v.text.length > LONG
         ? <details class="naql-more"><summary><span class="naql-text">«{v.text.slice(0, v.text.lastIndexOf(' ', CUT))} …»</span> <span class="meta">النص كاملًا</span></summary><p class="naql-text">«{v.text}»</p></details>
         : <p class="naql-text">«{v.text}»</p>)}
@@ -42,8 +41,7 @@ const allQuran = e.scope === 'quran'; // مدخل يعم سور القرآن ك�
       {v.note && <div class="meta">{v.note}</div>}
     </div>;
   })}
-  {showAnchors && others.length > 0 && !(e.kind === 'mutashabih' && e.anchors.length > 1) && <div class="rel"><span class="meta">المواضع:</span>{others.map((x) => <a class="tag" href={href(x)}>{label(x)}{x.role && ROLES[x.role] && !['main','from','to'].includes(x.role) ? ` · ${ROLES[x.role]}` : ''}</a>)}</div>}
   {e.note && <div class="note">{e.note as string}</div>}
   {showAnchors && allQuran && <div class="rel"><span class="meta">المواضع: يشمل سور القرآن كلها</span></div>}
-  {showAnchors && !allQuran && others.length > 0 && <div class="rel"><span class="meta">المواضع:</span>{others.map((x) => <a class="tag" href={href(x)}>{label(x)}{x.role && ROLES[x.role] && !['main','from','to'].includes(x.role) ? ` · ${ROLES[x.role]}` : ''}</a>)}</div>}
+  {showAnchors && !allQuran && others.length > 0 && !(e.kind === 'mutashabih' && e.anchors.length > 1) && <div class="rel"><span class="meta">المواضع:</span>{others.map((x) => <a class="tag" href={href(x)}>{label(x)}{x.role && ROLES[x.role] && !['main','from','to'].includes(x.role) ? ` · ${ROLES[x.role]}` : ''}</a>)}</div>}
 </article>
