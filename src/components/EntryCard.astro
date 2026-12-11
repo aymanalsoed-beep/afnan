@@ -17,6 +17,7 @@ const href = (x: any) => isSurahAnchor(x) ? url.surah(x.s) : url.ayah(x.s, x.a);
   {e.event && <p><b>الحادثة:</b> {e.event as string}</p>}
   {e.kind === 'sabab' && e.sigha && <p class="meta">الصيغة: {e.sigha === 'sarih' ? 'صريحة في السببية' : 'محتملة (قد يراد بها التفسير)'}</p>}
   {e.kind === 'mutashabih' && <MutCompare e={e} here={here} />}
+  {e.kind === 'naskh' && e.verdict && <p class="meta">{({ muhkam: 'الترجيح: محكمة غير منسوخة', mansukh: 'الترجيح: منسوخة', takhsis: 'تخصيص أو استثناء، لا نسخ', muhtamal: 'تحتمل الإحكام والنسخ على اختلاف التأويل' } as Record<string, string>)[e.verdict as string]}</p>}
   {e.summary && <p>{e.summary}</p>}
   {e.aqwal && <ul class="aqwal">{e.aqwal.map((q) => <li class={q.rajih ? 'rajih' : undefined}><b>{q.text}</b>{q.by && <span class="meta"> — {q.by}</span>}{q.rajih && <span class="meta"> (الأرجح)</span>}</li>)}</ul>}
   {e.term_note && <div class="note">{e.term_note as string}</div>}

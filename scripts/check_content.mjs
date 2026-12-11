@@ -14,6 +14,7 @@ const files = [
   ...fs.readdirSync('content/asbab').filter((f) => f.endsWith('.json')).map((f) => `asbab/${f}`),
   ...fs.readdirSync('content/mutashabih').filter((f) => f.endsWith('.json')).map((f) => `mutashabih/${f}`),
   ...fs.readdirSync('content/makan').filter((f) => f.endsWith('.json')).map((f) => `makan/${f}`),
+  ...fs.readdirSync('content/naskh').filter((f) => f.endsWith('.json')).map((f) => `naskh/${f}`),
 ];
 for (const f of files) {
   let list;
@@ -38,6 +39,8 @@ for (const f of files) {
       if (v.role && v.role !== 'daraja') errs.push(`${at}: دور نقل غير معروف «${v.role}»`);
     }
     if (e.kind === 'sabab' && e.sigha && !['sarih', 'muhtamil'].includes(e.sigha)) errs.push(`${at}: الصيغة sarih أو muhtamil`);
+    if (e.kind === 'naskh' && e.verdict && !['muhkam', 'mansukh', 'takhsis', 'muhtamal'].includes(e.verdict)) errs.push(`${at}: الحكم muhkam أو mansukh أو takhsis أو muhtamal`);
+    for (const v of e.evidence ?? []) if (!books[v.book]) errs.push(`${at}: مصدر غير معرّف في books.json «${v.book}»`);
   }
 }
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }

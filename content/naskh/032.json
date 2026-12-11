@@ -1,0 +1,36 @@
+[
+ {
+  "id": "naskh-32-30",
+  "kind": "naskh",
+  "title": "«فأعرض عنهم وانتظر إنهم منتظرون»",
+  "status": "draft",
+  "verdict": "mansukh",
+  "summary": "ذكروا أنها نسخت بآية السيف.",
+  "anchors": [
+   {
+    "s": 32,
+    "a": 30,
+    "role": "mansukh"
+   },
+   {
+    "s": 9,
+    "a": 5,
+    "role": "nasikh"
+   }
+  ],
+  "aqwal": [
+   {
+    "text": "منسوخة بآية السيف",
+    "by": "قوم"
+   }
+  ],
+  "evidence": [
+   {
+    "book": "musaffa",
+    "loc": "ص47",
+    "text": "﴿فأعرض عنهم وانتظر إنهم منتظرون﴾ ذكروا أنها نسخت بآية السيف",
+    "verified": true
+   }
+  ]
+ }
+]
