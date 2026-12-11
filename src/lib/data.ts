@@ -29,6 +29,7 @@ export const KINDS = {
   hukm: { name: 'آيات الأحكام', color: '#5B6B7A' },
   ijaz: { name: 'الإعجاز', color: '#2F6F8F' },
   fadl: { name: 'الفضائل', color: '#2F8F83' },
+  asma: { name: 'أسماء السور', color: '#3F7F6B' },
   maqsad: { name: 'المقاصد', color: '#6B8E23' },
   link: { name: 'روابط بين الآيات', color: '#8A5A44' },
 } as const;
@@ -63,7 +64,10 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
     .map((f) => readJson(`maqasid/${f}`) as Entry))
   // تناسب السور: ملف لكل سورة (content/munasabat/NNN.json) فيه مناسبتها لما قبلها بنقول مصادرها
   .concat(fs.readdirSync(path.join(CONTENT, 'munasabat')).filter((f) => f.endsWith('.json')).sort()
-    .map((f) => readJson(`munasabat/${f}`) as Entry));
+    .map((f) => readJson(`munasabat/${f}`) as Entry))
+  // أسماء السور: ملف لكل سورة (content/asma/NNN.json) فيه أسماؤها ومن سمّاها بها، بنقول مصادرها
+  .concat(fs.readdirSync(path.join(CONTENT, 'asma')).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => readJson(`asma/${f}`) as Entry));
 export const entryById = new Map(entries.map((e) => [e.id, e]));
 
 /** كل الآيات التي يغطيها الموضع. موضع بلا آية = السورة كلها. */
