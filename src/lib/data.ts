@@ -66,7 +66,10 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
     .map((f) => readJson(`munasabat/${f}`) as Entry))
   // أسباب النزول: ملف لكل سورة (content/asbab/NNN.json) فيه مصفوفة أسبابها، كل سبب بنقوله ودرجته
   .concat(fs.readdirSync(path.join(CONTENT, 'asbab')).filter((f) => f.endsWith('.json')).sort()
-    .flatMap((f) => readJson(`asbab/${f}`) as Entry[]));
+    .flatMap((f) => readJson(`asbab/${f}`) as Entry[]))
+  // المتشابه اللفظي: ملف لكل سورة (content/mutashabih/NNN.json) فيه مسائلها مرتبة على المصدر
+  .concat(fs.readdirSync(path.join(CONTENT, 'mutashabih')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`mutashabih/${f}`) as Entry[]));
 export const entryById = new Map(entries.map((e) => [e.id, e]));
 
 /** كل الآيات التي يغطيها الموضع. موضع بلا آية = السورة كلها. */
