@@ -1,0 +1,31 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Crumbs from '../../../components/Crumbs.astro';
+import Edition from '../../../components/Edition.astro';
+import LibSearch from '../../../components/LibSearch.astro';
+import { books, url, ar } from '../../../lib/data';
+import { library, libUrl, locName, type LibMeta } from '../../../lib/library';
+export function getStaticPaths() { return library.map((m) => ({ params: { book: m.key }, props: { m } })); }
+const { m } = Astro.props as { m: LibMeta };
+const b = books[m.key];
+---
+<Base title={b.title} section="library" description={`${b.title} لـ${b.author}، النص كاملًا بترقيم الطبعة المعتمدة.`}>
+  <Crumbs items={[['الرئيسة', url.home()], ['المكتبة', libUrl.index()], [b.title]]} />
+  <h1>{b.title}</h1>
+  <p class="meta">{b.author}{b.death && ` (ت ${ar(b.death)}هـ)`}{b.alt && ` · ويُسمّى: ${b.alt}`}</p>
+  <Edition k={m.key} />
+  <LibSearch book={m.key} placeholder={`ابحث في ${b.title}…`} />
+  {m.volumes.length > 1 && <section style="margin-top:20px">
+    <h2>الأجزاء</h2>
+    <div class="grid" style="--min:120px">
+      {m.volumes.map((v) => <a class="tile" href={libUrl.page(m.key, v.v, v.first)}><div class="big">ج{ar(v.v)}</div><div class="meta">ص{ar(v.first)}–{ar(v.last)}</div></a>)}
+    </div>
+  </section>}
+  <section style="margin-top:20px">
+    <h2>الفهرس</h2>
+    {m.toc.length
+      ? <ol class="bk-toc">{m.toc.map((x) => <li class={`l${Math.min(x.l, 4)}`}><a href={libUrl.page(m.key, x.v, x.p)}>{x.t}</a> <span class="meta">{locName(m, x.v, x.p)}</span></li>)}</ol>
+      : <p class="meta"><a href={libUrl.page(m.key, m.volumes[0].v, m.volumes[0].first)}>ابدأ القراءة</a></p>}
+  </section>
+  <p class="meta" style="margin-top:20px">مصدر النص الرقمي: <a href={m.source}>تراث</a> (عن المكتبة الشاملة)، نُزّل في {m.fetched}.</p>
+</Base>

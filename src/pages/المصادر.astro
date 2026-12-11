@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { books, entries, url, ar } from '../lib/data';
+import { libByKey, libUrl } from '../lib/library';
 const uses = (id: string) => entries.filter((e) => e.evidence?.some((v) => v.book === id)).length;
 const list = Object.entries(books).sort((a, b) => (a[1].death ?? 9999) - (b[1].death ?? 9999));
 ---
@@ -12,7 +13,7 @@ const list = Object.entries(books).sort((a, b) => (a[1].death ?? 9999) - (b[1].d
   <div class="card" style="margin-top:16px;overflow-x:auto">
     <table style="width:100%;border-collapse:collapse;font-size:16px">
       <thead><tr><th style="text-align:start">الكتاب</th><th style="text-align:start">المؤلف</th><th>الوفاة</th><th>المداخل</th></tr></thead>
-      <tbody>{list.map(([id, b]) => <tr id={`b-${id}`} style="border-top:1px solid var(--line)"><td><b>{b.title}</b>{b.alt && <div class="meta">ويُسمّى: {b.alt}</div>}<div class="meta">{b.tahqiq ? `الطبعة المعتمدة: ${b.tahqiq}` : 'الطبعة المعتمدة: لم تُحدَّد بعد (لم يُطابَق النقل على طبعة)'}</div>{b.note && <div class="meta">{b.note}</div>}</td><td>{b.author}</td><td style="text-align:center">{b.death ? `${ar(b.death)}هـ` : '—'}</td><td style="text-align:center">{ar(uses(id))}</td></tr>)}</tbody>
+      <tbody>{list.map(([id, b]) => <tr id={`b-${id}`} style="border-top:1px solid var(--line)"><td><b>{libByKey.has(id) ? <a href={libUrl.book(id)}>{b.title}</a> : b.title}</b>{libByKey.has(id) && <span class="meta"> · النص كاملًا في المكتبة</span>}{b.alt && <div class="meta">ويُسمّى: {b.alt}</div>}<div class="meta">{b.tahqiq ? `الطبعة المعتمدة: ${b.tahqiq}` : 'الطبعة المعتمدة: لم تُحدَّد بعد (لم يُطابَق النقل على طبعة)'}</div>{b.note && <div class="meta">{b.note}</div>}</td><td>{b.author}</td><td style="text-align:center">{b.death ? `${ar(b.death)}هـ` : '—'}</td><td style="text-align:center">{ar(uses(id))}</td></tr>)}</tbody>
     </table>
   </div>
 </Base>

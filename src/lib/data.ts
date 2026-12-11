@@ -7,7 +7,7 @@ import path from 'node:path';
 
 export type Surah = { n: number; name: string; type: string; ayat: number; bismillah?: string | null };
 export type Ayah = { id: string; s: number; a: number; t: string; h?: number };
-export type Book = { title: string; author: string; death?: number; kind?: string; alt?: string; tahqiq?: string; note?: string; cite?: string };
+export type Book = { title: string; lib?: number; author: string; death?: number; kind?: string; alt?: string; tahqiq?: string; note?: string; cite?: string };
 export type Anchor = { s: number; a?: number; to?: number; role?: string; note?: string };
 export type Evidence = { book: string; loc?: string; text?: string; speaker?: string; note?: string; verified?: boolean };
 export type Qawl = { text: string; by?: string; rajih?: boolean };
