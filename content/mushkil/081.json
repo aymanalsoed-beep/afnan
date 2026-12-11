@@ -1,0 +1,3 @@
+[
+  {"id": "mushkil-81-19", "kind": "mushkil", "mushkil_kind": "mawhum_taarud", "title": "«إنه لقول رسول كريم» وأن القرآن كلام الله", "status": "draft", "summary": "ظاهرها يوهم أن القرآن كلام جبريل؛ والجواب من الآية نفسها، فذكر الرسول يدل على أنه مبلغ عن غيره.", "anchors": [{"s": 81, "a": 19, "role": "mushkil"}, {"s": 9, "a": 6, "role": "muarid"}, {"s": 11, "a": 1, "role": "muarid"}], "evidence": [{"book": "shinqiti-daf", "loc": "ص341", "text": "فمعنى قوله: ﴿لَقَوْلُ رَسُولٍ﴾ أي: تبليغه عمن أرسله من غير زيادة ولا نقص", "verified": true}]}
+]

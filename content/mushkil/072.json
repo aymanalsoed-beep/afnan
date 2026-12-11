@@ -1,0 +1,4 @@
+[
+  {"id": "mushkil-72-15", "kind": "mushkil", "mushkil_kind": "mawhum_taarud", "title": "«وأما القاسطون فكانوا لجهنم حطبًا» و«إن الله يحب المقسطين»", "status": "draft", "summary": "لا تعارض لأن القاسط الجائر والمقسط العادل، فهما ضدان.", "anchors": [{"s": 72, "a": 15, "role": "mushkil"}, {"s": 60, "a": 8, "role": "muarid"}], "evidence": [{"book": "shinqiti-daf", "loc": "ص330", "text": "لأن القاسط هو الجائر، والمقسط هو العادل، فهما ضدان", "verified": true}]},
+  {"id": "mushkil-72-23", "kind": "mushkil", "mushkil_kind": "mushkil_lafz", "title": "«ومن يعص الله ورسوله فإن له نار جهنم خالدين»", "status": "draft", "summary": "أفرد في «له» وجمع في «خالدين»؛ والإفراد باعتبار لفظ «من» والجمع باعتبار معناها.", "anchors": [{"s": 72, "a": 23, "role": "main"}], "evidence": [{"book": "shinqiti-daf", "loc": "ص330", "text": "والجواب هو ما تقدم من أن الإفراد باعتبار لفظ: \"من\"، والجمع باعتبار معناها، وهو ظاهر", "verified": true}]}
+]

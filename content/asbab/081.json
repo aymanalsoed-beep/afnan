@@ -1,0 +1,4 @@
+[
+{"id": "sabab-81-29", "kind": "sabab", "title": "«وما تشاءون إلا أن يشاء الله رب العالمين»", "status": "draft", "sigha": "sarih", "summary": "لما نزل «لمن شاء منكم أن يستقيم» قال أبو جهل: ذاك إلينا، فنزلت.", "anchors": [{"s": 81, "a": 29}], "evidence": [{"book": "lubab", "loc": "ص209", "speaker": "سليمان بن موسى", "text": "ذاك إلينا إن شئنا استقمنا وإن شئنا لم نستقم", "verified": true}]},
+{"id": "sabab-81-29-2", "kind": "sabab", "title": "«وما تشاءون إلا أن يشاء الله»", "status": "draft", "sigha": "sarih", "summary": "قال أبو جهل: ذلك إلينا إن شئنا استقمنا، فنزلت.", "anchors": [{"s": 81, "a": 29}], "evidence": [{"book": "wahidi", "loc": "ص451", "speaker": "سليمان بن موسى", "text": "ذلك إلينا إن شئنا استقمنا وإن لم نشأ لم نستقم", "verified": true}]}
+]

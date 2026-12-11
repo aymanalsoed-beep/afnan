@@ -1,0 +1,34 @@
+---
+// بحث في نصوص المكتبة (فهرس Pagefind يُبنى بعد بناء الموقع). مع book يقتصر على كتاب واحد.
+import { url } from '../lib/data';
+interface Props { book?: string; placeholder?: string }
+const { book, placeholder = 'ابحث في النص…' } = Astro.props;
+---
+<form class="lib-search" role="search" data-book={book ?? ''} data-base={url.home()} onsubmit="return false">
+  <input type="search" name="q" placeholder={placeholder} aria-label={placeholder} autocomplete="off" />
+  <div class="lib-res" aria-live="polite"></div>
+</form>
+<script is:inline>
+(function () {
+  // تطبيع البحث: بلا تشكيل ولا تطويل، وتوحيد الهمزات والألف المقصورة والتاء المربوطة (كما يُطبَّع النص المفهرس)
+  var norm = function (s) { return s.replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/(^|\s)([وفبك])(ال)/g, '$1$2 $3'); };
+  document.querySelectorAll('form.lib-search').forEach(function (form) {
+    var input = form.querySelector('input'), out = form.querySelector('.lib-res'), pf, t;
+    var book = form.dataset.book, base = form.dataset.base;
+    async function run() {
+      var q = norm(input.value.trim());
+      if (q.length < 2) { out.innerHTML = ''; return; }
+      try { pf = pf || await import(base + 'pagefind/pagefind.js'); }
+      catch (e) { out.innerHTML = '<p class="meta">البحث غير متاح في هذه النسخة (يُبنى فهرسه مع نشر الموقع).</p>'; return; }
+      var r = await pf.search(q, book ? { filters: { book: book } } : {});
+      var items = await Promise.all(r.results.slice(0, 20).map(function (x) { return x.data(); }));
+      out.innerHTML = items.length
+        ? '<p class="meta">' + r.results.length.toLocaleString('ar') + ' صفحة</p><ol>' + items.map(function (d) {
+            return '<li><a href="' + d.url + '"><b>' + (d.meta.title || '') + '</b></a><div class="ex">' + d.excerpt + '</div></li>';
+          }).join('') + '</ol>'
+        : '<p class="meta">لا نتائج.</p>';
+    }
+    input.addEventListener('input', function () { clearTimeout(t); t = setTimeout(run, 250); });
+  });
+})();
+</script>

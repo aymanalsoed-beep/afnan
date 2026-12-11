@@ -1,0 +1,55 @@
+---
+// مقارنة مرئية بين مواضع المتشابه اللفظي: كل موضع في سطر، وعبارة الموضع بارزة،
+// وتُلوَّن فيها الكلمات التي يفترق بها عن سائر المواضع (زيادة أو حذف أو إبدال أو تقديم).
+import { ayahById, anchorAyat, refName, url, isSurahAnchor, type Entry } from '../lib/data';
+interface Props { e: Entry; here?: string }
+const { e, here } = Astro.props;
+const MARKS = /[ً-ٰٟۖ-ۭ࣓-ࣿـ]/g;
+const strip = (w: string) => w.replace(MARKS, '').replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي');
+// هيكل الكلمة لمطابقة العبارة بالرسم العثماني (تسقط حروف المد والهمز)
+const sk = (w: string) => strip(w).replace(/ة/g, 'ه').replace(/[اويءؤئ\s]/g, '');
+const PAD = 3, SHORT = 14;
+type Row = { ref: string; href: string; on: boolean; pre: string[]; span: string[]; post: string[]; cutL: boolean; cutR: boolean };
+const rows: Row[] = e.anchors.filter((x) => !isSurahAnchor(x)).map((x) => {
+  const ids = anchorAyat(x);
+  const words = ids.flatMap((id) => (ayahById.get(id)?.t ?? '').split(/\s+/).filter(Boolean));
+  let lo = 0, hi = words.length;
+  if (x.note) {
+    const target = sk(x.note), sks = words.map(sk);
+    search: for (let i = 0; i < sks.length; i++) {
+      if (!sks[i] || !target.startsWith(sks[i])) continue;
+      let acc = '';
+      for (let j = i; j < sks.length && acc.length < target.length; j++) {
+        acc += sks[j];
+        if (acc === target) { lo = i; hi = j + 1; break search; }
+      }
+    }
+  }
+  const from = words.length <= SHORT ? 0 : Math.max(0, lo - PAD);
+  const to = words.length <= SHORT ? words.length : Math.min(words.length, hi + PAD);
+  const id = `${x.s}:${x.a}${x.to ? '-' + x.to : ''}`;
+  return { ref: refName(id), href: url.ayah(x.s, x.a!), on: !!here && ids.includes(here),
+    pre: words.slice(from, lo), span: words.slice(lo, hi), post: words.slice(hi, to), cutL: from > 0, cutR: to < words.length };
+});
+// الكلمة «فارقة» إذا لم ترد بلفظها في عبارة كل موضع آخر؛ وفي المواضع الكثيرة: إذا لم ترد في أكثرها
+const keys = rows.map((r) => new Set(r.span.map(strip)));
+const n = rows.length;
+const diff = (_i: number, w: string) => { const c = keys.filter((k) => k.has(strip(w))).length; return n <= 2 ? c < n : c * 2 <= n; };
+---
+{rows.length > 1 && (
+  <div class="cmp" role="table" aria-label="مقارنة المواضع">
+    {rows.map((r, i) => (
+      <div class={`cmp-r${r.on ? ' on' : ''}`} role="row">
+        <a class="cmp-ref" href={r.href} role="cell">{r.ref}</a>
+        <div class="cmp-t" role="cell">
+          {r.cutL && <span class="cmp-c">… </span>}
+          {r.pre.length > 0 && <span class="cmp-c">{r.pre.join(' ')} </span>}
+          <span class="cmp-s">{r.span.map((w, k) => <>{k > 0 && ' '}{diff(i, w) ? <mark>{w}</mark> : w}</>)}</span>
+          {r.post.length > 0 && <span class="cmp-c"> {r.post.join(' ')}</span>}
+          {r.cutR && <span class="cmp-c"> …</span>}
+        </div>
+      </div>
+    ))}
+    <div class="meta cmp-k"><mark>كلمة</mark> ما يفترق به الموضع عن غيره</div>
+  </div>
+)}

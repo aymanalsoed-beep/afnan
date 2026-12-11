@@ -2,15 +2,22 @@
 import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import EntryCard from '../../components/EntryCard.astro';
-import { KINDS, entries, url, ar, type Kind } from '../../lib/data';
+import { KINDS, entries, url, ar, surahByNum, type Kind } from '../../lib/data';
 export function getStaticPaths() { return Object.keys(KINDS).map((k) => ({ params: { k } })); }
 const k = Astro.params.k as Kind;
 const v = KINDS[k];
 const list = entries.filter((e) => e.kind === k);
+// العلم الكثير المداخل يُقسم على السور، مع فهرس للانتقال
+const groups = new Map<number, typeof list>();
+for (const e of list) { const s = e.anchors[0]?.s ?? 0; groups.set(s, [...(groups.get(s) ?? []), e]); }
+const grouped = list.length > 40;
 ---
 <Base title={v.name} section="sciences">
   <Crumbs items={[['العلوم', url.page('العلوم')], [v.name]]} />
   <h1 style={`--c:${v.color}`}><span class="dot" style="width:18px;height:18px;vertical-align:middle"></span> {v.name}</h1>
   <p class="meta">{list.length ? `${ar(list.length)} مدخل، مرتبة على المصحف.` : 'لم تُدخل مادة هذا العلم بعد.'}</p>
-  <div style="max-width:760px;margin-top:16px">{list.map((e) => <EntryCard e={e} />)}</div>
+  {grouped && <nav class="tags" style="margin-top:12px" aria-label="السور">{[...groups].map(([s, l]) => <a class="tag" href={`#s${s}`}>{surahByNum.get(s)?.name} · {ar(l.length)}</a>)}</nav>}
+  <div style="max-width:760px;margin-top:16px">{grouped
+    ? [...groups].map(([s, l]) => <section id={`s${s}`}><h2 style="margin-top:28px">سورة {surahByNum.get(s)?.name}</h2>{l.map((e) => <EntryCard e={e} />)}</section>)
+    : list.map((e) => <EntryCard e={e} />)}</div>
 </Base>

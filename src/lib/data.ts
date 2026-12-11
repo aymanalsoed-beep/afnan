@@ -7,9 +7,11 @@ import path from 'node:path';
 
 export type Surah = { n: number; name: string; type: string; ayat: number; bismillah?: string | null };
 export type Ayah = { id: string; s: number; a: number; t: string; h?: number };
-export type Book = { title: string; author: string; death?: number; kind?: string; edition?: string; cite?: string };
+export type Book = { title: string; lib?: number; author: string; death?: number; kind?: string; alt?: string; tahqiq?: string; note?: string; cite?: string };
 export type Anchor = { s: number; a?: number; to?: number; role?: string; note?: string };
-export type Evidence = { book: string; loc?: string; text?: string; speaker?: string; note?: string; verified?: boolean };
+export type Evidence = { book: string; loc?: string; text?: string; speaker?: string; note?: string; verified?: boolean; role?: 'daraja' };
+// درجة الحديث في الفضائل: خلاصة أحكام المحدثين المنقولة في النقول ذات role:'daraja'
+export type Daraja = { level: 'sahih' | 'hasan' | 'mukhtalaf' | 'daif' | 'daif_jiddan' | 'mawdu' | 'mawquf' | 'mursal' | 'nohukm'; label: string };
 export type Qawl = { text: string; by?: string; rajih?: boolean };
 export type Entry = {
   id: string; kind: Kind; title: string; summary?: string; body?: string; status: 'draft' | 'reviewed';
@@ -29,13 +31,15 @@ export const KINDS = {
   hukm: { name: 'آيات الأحكام', color: '#5B6B7A' },
   ijaz: { name: 'الإعجاز', color: '#2F6F8F' },
   fadl: { name: 'الفضائل', color: '#2F8F83' },
+  asma: { name: 'أسماء السور', color: '#3F7F6B' },
+  maqati: { name: 'مقاطع السورة', color: '#5B7F3F' },
   maqsad: { name: 'المقاصد', color: '#6B8E23' },
   link: { name: 'روابط بين الآيات', color: '#8A5A44' },
 } as const;
 export type Kind = keyof typeof KINDS;
 
 export const ROLES: Record<string, string> = {
-  nasikh: 'الناسخة', mansukh: 'المنسوخة', from: 'طرف', to: 'طرف', member: 'موضع', dalil: 'دليل', main: 'الموضع',
+  nasikh: 'الناسخة', mansukh: 'المنسوخة', from: 'طرف', to: 'طرف', member: 'موضع', dalil: 'دليل', main: 'الموضع', mushkil: 'موضع الإشكال', muarid: 'يوهم معارضتها',
 };
 
 const ROOT = process.cwd();
@@ -57,7 +61,40 @@ export const books = readJson('books.json') as Record<string, Book>;
 export const surahInfo = readJson('surahs/index.json') as Record<string, SurahInfo>;
 export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
   .filter((f) => f.endsWith('.json')).sort()
-  .flatMap((f) => readJson(`entries/${f}`) as Entry[]);
+  .flatMap((f) => readJson(`entries/${f}`) as Entry[])
+  // مقاصد السور: ملف لكل سورة (content/maqasid/NNN.json) فيه مدخل واحد بنقول مصادره
+  .concat(fs.readdirSync(path.join(CONTENT, 'maqasid')).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => readJson(`maqasid/${f}`) as Entry))
+  // تناسب السور: ملف لكل سورة (content/munasabat/NNN.json) فيه مناسبتها لما قبلها بنقول مصادرها
+  .concat(fs.readdirSync(path.join(CONTENT, 'munasabat')).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => readJson(`munasabat/${f}`) as Entry))
+  // أسباب النزول: ملف لكل سورة (content/asbab/NNN.json) فيه مصفوفة أسبابها، كل سبب بنقوله ودرجته
+  .concat(fs.readdirSync(path.join(CONTENT, 'asbab')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`asbab/${f}`) as Entry[]))
+  // المتشابه اللفظي: ملف لكل سورة (content/mutashabih/NNN.json) فيه مسائلها مرتبة على المصدر
+  .concat(fs.readdirSync(path.join(CONTENT, 'mutashabih')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`mutashabih/${f}`) as Entry[]))
+  // المكي والمدني: ملف لكل سورة (content/makan/NNN.json) فيه حكم السورة وترتيب نزولها، ثم الآيات المستثناة منها
+  .concat(fs.readdirSync(path.join(CONTENT, 'makan')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`makan/${f}`) as Entry[]))
+  // الناسخ والمنسوخ: ملف لكل سورة (content/naskh/NNN.json) فيه الآيات التي ادُّعي عليها النسخ، بالأقوال ونقول مصادرها
+  .concat(fs.readdirSync(path.join(CONTENT, 'naskh')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`naskh/${f}`) as Entry[]))
+  // الفضائل: ملف لكل سورة (content/fadail/NNN.json) فيه مصفوفة مداخل بدرجة كل حديث وأحكام المحدثين عليه
+  .concat(fs.readdirSync(path.join(CONTENT, 'fadail')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`fadail/${f}`) as Entry[]))
+  // مشكل القرآن وموهم التعارض: ملف لكل سورة (content/mushkil/NNN.json) فيه مسائلها، وكل مسألة تربط الآية بالآيات التي يوهم ظاهرها معارضتها
+  .concat(fs.readdirSync(path.join(CONTENT, 'mushkil')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`mushkil/${f}`) as Entry[]))
+  // آيات الأحكام: ملف لكل سورة (content/ahkam/NNN.json) فيه كل آية عدّها ابن العربي في الأحكام، والمسائل المفصلة بأقوال المذاهب ونقولها
+  .concat(fs.readdirSync(path.join(CONTENT, 'ahkam')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`ahkam/${f}`) as Entry[]))
+  // أسماء السور: ملف لكل سورة (content/asma/NNN.json) فيه أسماؤها ومن سمّاها بها، بنقول مصادرها
+  .concat(fs.readdirSync(path.join(CONTENT, 'asma')).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => readJson(`asma/${f}`) as Entry))
+  // مقاطع السور: ملف لكل سورة (content/maqati/NNN.json) فيه مقاطعها الموضوعية بعناوينها ومداها من التفسير المنير
+  .concat(fs.readdirSync(path.join(CONTENT, 'maqati')).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => readJson(`maqati/${f}`) as Entry));
 export const entryById = new Map(entries.map((e) => [e.id, e]));
 
 /** كل الآيات التي يغطيها الموضع. موضع بلا آية = السورة كلها. */

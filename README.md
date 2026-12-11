@@ -10,7 +10,8 @@
 npm install
 npm run dev        # http://localhost:4321
 npm run check      # يفحص ملفات المحتوى
-npm run build      # يولّد الموقع الثابت في dist/
+npm run build      # يولّد الموقع الثابت في dist/ ثم فهرس البحث في المكتبة
+npm run books      # ينزّل نصوص كتب المصادر كاملة إلى content/library/ (يحتاج الوصول إلى api.turath.io)
 ```
 
 يُنشر على GitHub Pages تلقائيًا عند كل دمج في `main` (`.github/workflows/pages.yml`).
@@ -23,6 +24,8 @@ npm run build      # يولّد الموقع الثابت في dist/
 | `src/lib/data.ts` | طبقة البيانات. تُستبدل باستعلامات قاعدة مثابة لاحقًا وتبقى الصفحات كما هي |
 | `src/data/quran.json` | نص كل آية بخط المجمع، يولّده `npm run data` من `quran.json` في مستودع فسر |
 | `content/` | المداخل والسور والمصادر. الصيغة في [docs/data-contract.md](docs/data-contract.md) |
+| `content/library/` | نصوص كتب المصادر كاملة: `<key>/meta.json` (الأجزاء والفهرس) و`<key>/<الجزء>.json` (الصفحات بترقيم الطبعة). يولّدها `scripts/fetch_books.py` لكل كتاب له `lib` في `books.json` |
+| `/كتاب/<key>/ج<الجزء>/ص<الصفحة>/` | قارئ المكتبة: صفحة لكل صفحة مطبوعة، مع بطاقة الطبعة المعتمدة، والفهرس، والبحث (Pagefind، `scripts/build_search.mjs`). كل نقل له موضع في كتاب مُدخل يُربط بصفحته |
 | `db/002_afnan.sql` | مسودة مخطط أفنان في قاعدة مثابة (لم تُطبّق) |
 
 ## الهوية

@@ -1,0 +1,41 @@
+[
+ {
+  "id": "naskh-44-59",
+  "kind": "naskh",
+  "title": "«فارتقب إنهم مرتقبون»",
+  "status": "draft",
+  "verdict": "muhkam",
+  "summary": "ذكر بعضهم نسخها بآية السيف، وليس بصحيح.",
+  "anchors": [
+   {
+    "s": 44,
+    "a": 59,
+    "role": "mansukh"
+   },
+   {
+    "s": 9,
+    "a": 5,
+    "role": "nasikh"
+   }
+  ],
+  "aqwal": [
+   {
+    "text": "منسوخة بآية السيف",
+    "by": "بعضهم"
+   },
+   {
+    "text": "محكمة",
+    "by": "ابن الجوزي",
+    "rajih": true
+   }
+  ],
+  "evidence": [
+   {
+    "book": "musaffa",
+    "loc": "ص52",
+    "text": "ذكر بعضهم نسخها بآية السيف وليس بصحيح",
+    "verified": true
+   }
+  ]
+ }
+]
