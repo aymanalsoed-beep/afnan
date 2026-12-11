@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import LibSearch from '../../components/LibSearch.astro';
+import { books, url, ar } from '../../lib/data';
+import { libByKey, libUrl } from '../../lib/library';
+const list = Object.entries(books).filter(([, b]) => b.lib).sort((a, b) => (a[1].death ?? 9999) - (b[1].death ?? 9999));
+---
+<Base title="المكتبة" section="library" description="نصوص كتب المصادر التي تنقل عنها أفنان، كاملة بترقيم طبعاتها المعتمدة.">
+  <Crumbs items={[['الرئيسة', url.home()], ['المكتبة']]} />
+  <h1>المكتبة</h1>
+  <p class="meta">نصوص الكتب التي تنقل عنها أفنان، كاملة بترقيم طبعاتها المعتمدة. كل نقل في الموقع يفتح موضعه هنا.</p>
+  <LibSearch placeholder="ابحث في كتب المكتبة كلها…" />
+  <div class="grid" style="--min:300px;margin-top:16px">
+    {list.map(([k, b]) => {
+      const m = libByKey.get(k);
+      return <a class={`tile${m ? ' has' : ''}`} href={m ? libUrl.book(k) : `${url.page('المصادر')}#b-${k}`}>
+        <div class="big">{b.title}</div>
+        <div>{b.author}{b.death && ` (ت ${ar(b.death)}هـ)`}</div>
+        <div class="meta">{b.tahqiq}</div>
+        <div class="meta">{m ? `${ar(m.pages.toLocaleString('en').replace(/,/g, '٬'))} صفحة${m.volumes.length > 1 ? ` في ${ar(m.volumes.length)} جزءًا` : ''}` : 'لم يُدخل نصه بعد'}</div>
+      </a>;
+    })}
+  </div>
+</Base>

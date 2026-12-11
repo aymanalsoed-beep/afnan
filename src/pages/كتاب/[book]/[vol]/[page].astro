@@ -1,0 +1,55 @@
+---
+// صفحة واحدة من كتاب مصدر، برابط ثابت بترقيم الطبعة: /كتاب/<key>/ج<الجزء>/ص<الصفحة>/
+import Base from '../../../../layouts/Base.astro';
+import Crumbs from '../../../../components/Crumbs.astro';
+import Edition from '../../../../components/Edition.astro';
+import { books, url, ar } from '../../../../lib/data';
+import { library, allPages, libUrl, locName, pageHtml, type LibMeta, type LibToc } from '../../../../lib/library';
+
+type Pg = { v: string; p: string; t: string; sec?: LibToc };
+export function getStaticPaths() {
+  return library.flatMap((m) => {
+    const all = allPages(m);
+    return all.map((pg, i) => ({
+      params: { book: m.key, vol: `ج${pg.v}`, page: `ص${pg.p}` },
+      props: { m, pg, prev: all[i - 1], next: all[i + 1] },
+    }));
+  });
+}
+const { m, pg, prev, next } = Astro.props as { m: LibMeta; pg: Pg; prev?: Pg; next?: Pg };
+const b = books[m.key];
+const where = locName(m, pg.v, pg.p);
+const cite = `${b.title}، ${b.author}، ${b.tahqiq ? b.tahqiq + '، ' : ''}${where}`;
+---
+<Base title={`${b.title} ${where}`} section="library" description={pg.t.slice(0, 150)}>
+  <Crumbs items={[['الرئيسة', url.home()], ['المكتبة', libUrl.index()], [b.title, libUrl.book(m.key)], [where]]} />
+  <article class="bk" data-pagefind-body data-pagefind-filter={`book:${m.key}`}>
+    <header class="bk-hd">
+      <div>
+        <h1 class="bk-title" data-pagefind-meta="title">{b.title} · {where}</h1>
+        {pg.sec && <div class="meta" data-pagefind-ignore>{pg.sec.t}</div>}
+      </div>
+      <nav class="bk-nav" data-pagefind-ignore aria-label="التنقل بين الصفحات">
+        {prev ? <a href={libUrl.page(m.key, prev.v, prev.p)} rel="prev">→ {locName(m, prev.v, prev.p)}</a> : <span></span>}
+        {next ? <a href={libUrl.page(m.key, next.v, next.p)} rel="next">{locName(m, next.v, next.p)} ←</a> : <span></span>}
+      </nav>
+    </header>
+    <div class="bk-text" set:html={pageHtml(pg.t)} />
+    <footer class="bk-ft" data-pagefind-ignore>
+      <Edition k={m.key} compact />
+      <div class="meta">العزو: {cite}</div>
+    </footer>
+  </article>
+  <nav class="pager" data-pagefind-ignore>
+    {prev ? <a class="btn" href={libUrl.page(m.key, prev.v, prev.p)}>→ الصفحة السابقة</a> : <span></span>}
+    <a href={libUrl.book(m.key)}>الفهرس</a>
+    {next ? <a class="btn" href={libUrl.page(m.key, next.v, next.p)}>الصفحة التالية ←</a> : <span></span>}
+  </nav>
+  <script is:inline>
+    document.addEventListener('keydown', function (e) {
+      if (e.target.closest && e.target.closest('input,textarea')) return;
+      var r = e.key === 'ArrowLeft' ? 'next' : e.key === 'ArrowRight' ? 'prev' : null;
+      var a = r && document.querySelector('a[rel="' + r + '"]'); if (a) location.href = a.href;
+    });
+  </script>
+</Base>

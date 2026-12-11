@@ -2,6 +2,7 @@
 // بطاقة مدخل واحد من مداخل أفنان: العلم، والعنوان، والخلاصة، والأقوال، والنقول بمصادرها، والمواضع الأخرى.
 import MutCompare from './MutCompare.astro';
 import { KINDS, ROLES, books, ar, refName, url, isSurahAnchor, surahByNum, type Entry } from '../lib/data';
+import { locHref } from '../lib/library';
 interface Props { e: Entry; here?: string; showAnchors?: boolean }
 const { e, here, showAnchors = true } = Astro.props;
 const LONG = 420, CUT = 260; // النقل الطويل يُختصر ويُفتح عند الطلب
@@ -32,10 +33,12 @@ const allQuran = e.scope === 'quran'; // مدخل يعم سور القرآن ك�
     const b = books[v.book];
     return <div class={v.role === 'daraja' ? 'naql daraja' : 'naql'}>
       {v.role === 'daraja' && <div class="meta"><b>درجة الرواية</b></div>}
+    const read = locHref(v.book, v.loc, v.text); // موضع النقل في نص الكتاب داخل أفنان
+    return <div class="naql">
       {v.text && (v.text.length > LONG
         ? <details class="naql-more"><summary><span class="naql-text">«{v.text.slice(0, v.text.lastIndexOf(' ', CUT))} …»</span> <span class="meta">النص كاملًا</span></summary><p class="naql-text">«{v.text}»</p></details>
         : <p class="naql-text">«{v.text}»</p>)}
-      <div class="src"><a class="book" href={`${url.page('المصادر')}#b-${v.book}`} title={b?.tahqiq ? `الطبعة المعتمدة: ${b.tahqiq}` : undefined}><b>{b?.title ?? v.book}</b></a>{b?.death && ` (ت ${ar(b.death)}هـ)`}{v.loc && `، ${b?.cite ? b.cite + ' ' : ''}${ar(v.loc)}`}{v.speaker && ` · ${v.speaker}`}{v.verified && <span class="ok"> · روجع على النص</span>}</div>
+      <div class="src"><a class="book" href={`${url.page('المصادر')}#b-${v.book}`} title={b?.tahqiq ? `الطبعة المعتمدة: ${b.tahqiq}` : undefined}><b>{b?.title ?? v.book}</b></a>{b?.death && ` (ت ${ar(b.death)}هـ)`}{v.loc && `، ${b?.cite ? b.cite + ' ' : ''}${ar(v.loc)}`}{v.speaker && ` · ${v.speaker}`}{v.verified && <span class="ok"> · روجع على النص</span>}{read && <a class="read" href={read}>اقرأ في الكتاب ←</a>}</div>
       {v.note && <div class="meta">{v.note}</div>}
     </div>;
   })}

@@ -4,4 +4,5 @@ dist/
 .env
 .env.*
 public/fonts/pages/
+.cache/
 __pycache__/

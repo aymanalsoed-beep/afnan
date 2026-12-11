@@ -1,0 +1,11 @@
+---
+// بطاقة «الطبعة المعتمدة»: تظهر في رأس الكتاب وفي كل صفحة منه.
+import { books, ar } from '../lib/data';
+interface Props { k: string; compact?: boolean }
+const { k, compact = false } = Astro.props;
+const b = books[k];
+---
+<div class={`edition${compact ? ' compact' : ''}`}>
+  <b>الطبعة المعتمدة:</b> {b.tahqiq ?? 'لم تُحدَّد بعد'}
+  {!compact && <div class="meta">النص المعروض هنا نص المؤلف وحده بترقيم هذه الطبعة (الجزء والصفحة)، دون حواشي المحقق ومقدمته.</div>}
+</div>
