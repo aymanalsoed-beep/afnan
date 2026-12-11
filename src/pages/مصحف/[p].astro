@@ -1,0 +1,208 @@
+---
+// المصحف التفاعلي: صفحة مصحف المدينة بخطها، وبجانبها حاشية علوم أفنان.
+// الضغط على الآية (أي كلمة فيها أو علامتها) يختار الآية كلها ويعرض كل ما يتصل بها من علوم،
+// وتبويب «السورة» يعرض علوم مستوى السورة (المقاصد والأسماء والمقاطع والمكي والمدني والمناسبة…).
+// مادة الحاشية تؤخذ من صفحة السورة نفسها (/سورة/<n>/) فلا تتكرر في الموقع.
+import Base from '../../layouts/Base.astro';
+import MushafPage from '../../components/MushafPage.astro';
+import { mushafPages, mushafEdition, surahs, surahStart, juzStart, juzOfPage, surahsOfPage, pageFirstAyah, surahByNum, url, ar } from '../../lib/data';
+export function getStaticPaths() {
+  return mushafPages.map((x) => ({ params: { p: String(x.p) } }));
+}
+const p = Number(Astro.params.p);
+const max = mushafPages.length;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const fontCss = `@font-face{font-family:'pg${p}';src:url('${base}fonts/pages/p${p}.woff2') format('woff2');font-display:block}`;
+const onPage = surahsOfPage(p);
+const s0 = onPage[0] ?? 1;
+const names = Object.fromEntries(surahs.map((s) => [s.n, s.name]));
+---
+<Base title={`المصحف · الصفحة ${ar(p)} · سورة ${surahByNum.get(s0)?.name}`} section="mushaf" description={`المصحف التفاعلي في أفنان، الصفحة ${ar(p)}: اضغط أي آية لترى علومها، وتبويب السورة لعلوم السورة كلها.`}>
+  <style is:inline set:html={fontCss}></style>
+  {p < max && <link rel="prefetch" href={url.mushaf(p + 1)} />}
+  <div class="mbar">
+    <a class="nb" href={p < max ? url.mushaf(p + 1) : undefined} rel="next" aria-label="الصفحة التالية" data-go="1">‹</a>
+    <label>السورة <select id="m-surah">{surahs.map((s) => <option value={s.n} selected={s.n === s0}>{ar(s.n)}. {s.name}</option>)}</select></label>
+    <label>الجزء <select id="m-juz">{Array.from({ length: 30 }, (_, i) => <option value={juzStart[i + 1]} selected={juzOfPage(p) === i + 1}>{ar(i + 1)}</option>)}</select></label>
+    <label>الصفحة <input id="m-page" type="number" min="1" max={max} value={p} inputmode="numeric" /></label>
+    <a class="nb" href={p > 1 ? url.mushaf(p - 1) : undefined} rel="prev" aria-label="الصفحة السابقة" data-go="-1">›</a>
+  </div>
+  <div class="mp">
+    <div class="mp-page">
+      <MushafPage p={p} />
+      <p class="meta mp-note"><span><i class="lg"></i>آية لها مادة في أفنان</span> · اضغط أي آية لترى علومها · {mushafEdition}</p>
+    </div>
+    <aside class="mp-side" id="side" aria-label="علوم الآية والسورة">
+      <div class="mp-tabs" role="tablist">
+        <button type="button" role="tab" data-tab="a" disabled>الآية</button>
+        <button type="button" role="tab" data-tab="s" aria-selected="true">السورة</button>
+        <button type="button" class="mp-x" aria-label="إغلاق">×</button>
+      </div>
+      <div class="mp-body" id="side-body" aria-live="polite">
+        <div class="card empty">اضغط أي آية في الصفحة لترى علومها.</div>
+      </div>
+    </aside>
+  </div>
+  <script is:inline define:vars={{ p, max, s0, names, mushafBase: base + 'مصحف/', surahBase: base + 'سورة/', surahStart, firsts: pageFirstAyah }}>
+    {
+      const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+      const $ = (q, r = document) => r.querySelector(q);
+      const side = $('#side'), body = $('#side-body');
+      const tabA = $('[data-tab="a"]'), tabS = $('[data-tab="s"]');
+      const go = (n, hash = '') => { n = Math.min(max, Math.max(1, n)); location.href = `${mushafBase}${n}/${hash}`; };
+
+      // صفحة أي آية: آخر صفحة تبدأ فيها آية لا تتجاوزها
+      const pageOf = (s, a) => { let r = 1; firsts.forEach(([fs, fa], i) => { if (fs < s || (fs === s && fa <= a)) r = i + 1; }); return r; };
+
+      // مادة السورة من صفحتها (تُحمَّل مرة واحدة لكل سورة)
+      const cache = new Map();
+      const surahDoc = (s) => {
+        if (!cache.has(s)) cache.set(s, fetch(`${surahBase}${s}/`).then((r) => { if (!r.ok) throw r; return r.text(); }).then((t) => new DOMParser().parseFromString(t, 'text/html')));
+        return cache.get(s);
+      };
+
+      let cur = null, curS = s0, tab = 's', token = 0;
+      const mark = (id) => {
+        document.querySelectorAll('.pg .w.on').forEach((w) => w.classList.remove('on'));
+        if (id) document.querySelectorAll(`.pg .w[data-a="${id}"]`).forEach((w) => w.classList.add('on'));
+      };
+      const setTab = (t) => {
+        tab = t;
+        tabA.setAttribute('aria-selected', t === 'a'); tabS.setAttribute('aria-selected', t === 's');
+      };
+      const fix = (node, s) => {
+        node.hidden = false;
+        node.querySelectorAll('a[href^="#"]').forEach((x) => {
+          const h = x.getAttribute('href');
+          if (h === '#s') { x.dataset.surah = s; x.textContent = 'عن السورة ←'; }
+          else if (/^#a\d+$/.test(h)) x.dataset.ayah = `${s}:${h.slice(2)}`;
+          else if (/^#[\w-]+$/.test(h) && !node.querySelector(h)) x.removeAttribute('href');
+        });
+        return node;
+      };
+      const loading = () => { body.innerHTML = '<div class="card empty">جارٍ التحميل…</div>'; };
+      const failed = () => { body.innerHTML = '<div class="card empty">تعذّر تحميل المادة. أعد المحاولة.</div>'; };
+
+      async function showAyah(id, { scroll = true } = {}) {
+        const [s, a] = id.split(':').map(Number);
+        cur = id; curS = s; setTab('a'); tabA.disabled = false; mark(id);
+        if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+        open();
+        const t = ++token; loading();
+        try {
+          const doc = await surahDoc(s);
+          if (t !== token) return;
+          let pane = doc.querySelector(`.pane[data-pane="${a}"]`);
+          if (pane) pane = fix(document.importNode(pane, true), s);
+          else {
+            pane = document.createElement('section'); pane.className = 'pane';
+            const txt = doc.getElementById('a' + a)?.dataset.t ?? '';
+            pane.innerHTML = '<div class="pane-h"><h2></h2><div class="q"></div><div class="tags" style="margin-top:6px"><a class="tag" href="#">عن السورة ←</a></div></div><div class="card empty">لم تُدخل مادة هذه الآية بعد. ستظهر هنا علومها حين تُدخل، وفي تبويب «السورة» علوم السورة كلها.</div>';
+            pane.querySelector('h2').textContent = `سورة ${names[s]} · الآية ${ar(a)}`;
+            pane.querySelector('.q').textContent = txt;
+            pane.querySelector('a.tag').dataset.surah = s;
+          }
+          body.replaceChildren(pane);
+          body.scrollTop = 0;
+        } catch (e) { if (t === token) failed(); }
+        if (scroll) document.querySelector(`.pg .w[data-a="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+
+      async function showSurah(s, { openIt = true } = {}) {
+        curS = s; setTab('s');
+        if (openIt) open();
+        const t = ++token; loading();
+        try {
+          const doc = await surahDoc(s);
+          if (t !== token) return;
+          const pane = fix(document.importNode(doc.querySelector('.pane[data-pane="0"]'), true), s);
+          const h = pane.querySelector('.pane-h .tags');
+          if (h) { const x = document.createElement('a'); x.className = 'tag'; x.href = `${surahBase}${s}/`; x.textContent = 'صفحة السورة كاملة'; h.append(x); }
+          body.replaceChildren(pane);
+          body.scrollTop = 0;
+        } catch (e) { if (t === token) failed(); }
+      }
+
+      // الجوال: الحاشية لوحة سفلية تُفتح عند الاختيار
+      const narrow = () => matchMedia('(max-width: 1000px)').matches;
+      function open() { side.classList.add('open'); }
+      $('.mp-x').addEventListener('click', () => { side.classList.remove('open'); });
+      tabA.addEventListener('click', () => cur && showAyah(cur, { scroll: false }));
+      tabS.addEventListener('click', () => showSurah(curS));
+
+      // الضغط على الآية: أي كلمة منها أو علامتها
+      const page = $('.pg');
+      page.addEventListener('click', (e) => {
+        const nm = e.target.closest('.nm');
+        if (nm) return showSurah(+nm.dataset.s);
+        const w = e.target.closest('.w');
+        if (w) showAyah(w.dataset.a, { scroll: false });
+      });
+      page.addEventListener('keydown', (e) => { const w = e.target.closest('.w'); if (w && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showAyah(w.dataset.a, { scroll: false }); } });
+      // إبراز الآية كلها عند المرور
+      let hv = null;
+      page.addEventListener('mouseover', (e) => {
+        const id = e.target.closest('.w')?.dataset.a ?? null;
+        if (id === hv) return;
+        document.querySelectorAll('.pg .w.hv').forEach((w) => w.classList.remove('hv'));
+        hv = id;
+        if (id) document.querySelectorAll(`.pg .w[data-a="${id}"]`).forEach((w) => w.classList.add('hv'));
+      });
+      page.addEventListener('mouseleave', () => { document.querySelectorAll('.pg .w.hv').forEach((w) => w.classList.remove('hv')); hv = null; });
+
+      // الروابط داخل الحاشية: الآيات تُفتح في المصحف
+      const toAyah = (s, a) => {
+        const id = `${s}:${a}`;
+        if (document.querySelector(`.pg .w[data-a="${id}"]`)) showAyah(id);
+        else go(pageOf(s, a), '#' + id);
+      };
+      side.addEventListener('click', (e) => {
+        const x = e.target.closest('a');
+        if (!x) return;
+        if (x.dataset.surah) { e.preventDefault(); return showSurah(+x.dataset.surah); }
+        if (x.dataset.ayah) { e.preventDefault(); const [s, a] = x.dataset.ayah.split(':'); return toAyah(+s, +a); }
+        let href = x.getAttribute('href') ?? '';
+        try { href = decodeURIComponent(href); } catch (_) {}
+        const m = /سورة\/(\d+)\/#a(\d+)$/.exec(href);
+        if (m) { e.preventDefault(); toAyah(+m[1], +m[2]); }
+      });
+
+      // التنقل بين الصفحات
+      document.getElementById('m-surah').onchange = (e) => go(surahStart[e.target.value], '#s' + e.target.value);
+      document.getElementById('m-juz').onchange = (e) => go(+e.target.value);
+      document.getElementById('m-page').onchange = (e) => go(+e.target.value);
+      document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); go(p + +a.dataset.go); }));
+      addEventListener('keydown', (e) => {
+        if (e.target.closest('input,select,textarea')) return;
+        if (e.key === 'ArrowLeft') go(p + 1); else if (e.key === 'ArrowRight') go(p - 1);
+        else if (e.key === 'Escape') side.classList.remove('open');
+      });
+      let x0 = null;
+      page.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+      page.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 60) go(p + (dx > 0 ? 1 : -1)); x0 = null; });
+
+      // الحالة الأولى من العنوان: #2:255 آية، #s2 سورة
+      const h = decodeURIComponent(location.hash.slice(1));
+      if (/^\d+:\d+$/.test(h)) showAyah(h);
+      else if (/^s\d+$/.test(h)) showSurah(+h.slice(1), { openIt: !narrow() });
+      else showSurah(s0, { openIt: false });
+
+      // ملاءمة حجم الخط لعرض الصفحة، على طريقة مرقوم وفسر
+      function fit() {
+        const fr = page.querySelector('.pf');
+        const W = fr.clientWidth - 12;
+        fr.style.fontSize = (W / 14) + 'px';
+        let worst = 0;
+        fr.querySelectorAll('.ln:not(.sh):not(.bs)').forEach((ln) => {
+          let sum = 0; for (const c of ln.children) sum += c.getBoundingClientRect().width;
+          if (ln.classList.contains('c')) sum += parseFloat(getComputedStyle(ln).columnGap || 0) * (ln.children.length - 1);
+          worst = Math.max(worst, sum / ln.clientWidth);
+        });
+        if (worst > 0) fr.style.fontSize = (W / 14 / worst * 0.965) + 'px';
+      }
+      document.fonts.load(`20px pg${p}`, 'ﱁ').then(fit, fit);
+      document.fonts.ready.then(fit);
+      addEventListener('resize', fit);
+    }
+  </script>
+</Base>

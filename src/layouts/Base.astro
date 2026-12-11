@@ -7,6 +7,7 @@ interface Props { title?: string; description?: string; section?: string }
 const { title, description = 'أفنان: علوم القرآن آيةً آية. أسباب النزول والمكي والمدني والناسخ والمنسوخ والمناسبات والمتشابه والمشكل والفضائل، موثقة من مصادرها. من منصة مثابة.', section } = Astro.props;
 const fullTitle = title ? `${title} · أفنان` : 'أفنان · علوم القرآن';
 const nav = [
+  ['mushaf', 'المصحف', url.mushaf(1)],
   ['surahs', 'السور', url.home() + '#suwar'],
   ['sciences', 'العلوم', url.page('العلوم')],
   ['sources', 'المصادر', url.page('المصادر')],

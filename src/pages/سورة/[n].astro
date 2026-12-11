@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import EntryCard from '../../components/EntryCard.astro';
 import LinkTree from '../../components/LinkTree.astro';
-import { surahs, surahByNum, ayatOf, entriesByAyah, surahEntries, surahInfo, linksOf, KINDS, url, ar } from '../../lib/data';
+import { ayahPage, surahs, surahByNum, ayatOf, entriesByAyah, surahEntries, surahInfo, linksOf, KINDS, url, ar } from '../../lib/data';
 export function getStaticPaths() { return surahs.map((s) => ({ params: { n: String(s.n) } })); }
 const n = Number(Astro.params.n);
 const s = surahByNum.get(n)!;
@@ -18,7 +18,7 @@ const pad = (x: number) => String(x).padStart(3, '0');
   <Crumbs items={[['السور', url.home() + '#suwar'], [`سورة ${s.name}`]]} />
   <div class="sura">
     <section class="mus" aria-label={`نص سورة ${s.name}`}>
-      <div class="mus-h"><div class="sn" aria-hidden="true">{`surah${pad(n)}`}</div><h1 class="sr">سورة {s.name}</h1><div class="meta">{ar(n)} · {s.type} · {ar(s.ayat)} آية</div></div>
+      <div class="mus-h"><div class="sn" aria-hidden="true">{`surah${pad(n)}`}</div><h1 class="sr">سورة {s.name}</h1><div class="meta">{ar(n)} · {s.type} · {ar(s.ayat)} آية · <a href={url.mushaf(ayahPage(n, 1)) + '#s' + n}>اعرضها في المصحف</a></div></div>
       <div class="frame"><div>
         {s.bismillah && <div class="bsm">{s.bismillah}</div>}
         <p class="txt">{list.map((a) => <><a class={`ay${entriesByAyah.has(a.id) ? ' has' : ''}`} id={`a${a.a}`} href={`#a${a.a}`} data-a={a.a} data-t={a.t}>{a.t} <span class="end">{'۝' + ar(a.a)}</span></a>{' '}</>)}</p>
