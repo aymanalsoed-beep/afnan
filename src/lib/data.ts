@@ -30,6 +30,7 @@ export const KINDS = {
   ijaz: { name: 'الإعجاز', color: '#2F6F8F' },
   fadl: { name: 'الفضائل', color: '#2F8F83' },
   asma: { name: 'أسماء السور', color: '#3F7F6B' },
+  maqati: { name: 'مقاطع السورة', color: '#5B7F3F' },
   maqsad: { name: 'المقاصد', color: '#6B8E23' },
   link: { name: 'روابط بين الآيات', color: '#8A5A44' },
 } as const;
@@ -67,7 +68,10 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
     .map((f) => readJson(`munasabat/${f}`) as Entry))
   // أسماء السور: ملف لكل سورة (content/asma/NNN.json) فيه أسماؤها ومن سمّاها بها، بنقول مصادرها
   .concat(fs.readdirSync(path.join(CONTENT, 'asma')).filter((f) => f.endsWith('.json')).sort()
-    .map((f) => readJson(`asma/${f}`) as Entry));
+    .map((f) => readJson(`asma/${f}`) as Entry))
+  // مقاطع السور: ملف لكل سورة (content/maqati/NNN.json) فيه مقاطعها الموضوعية بعناوينها ومداها من التفسير المنير
+  .concat(fs.readdirSync(path.join(CONTENT, 'maqati')).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => readJson(`maqati/${f}`) as Entry));
 export const entryById = new Map(entries.map((e) => [e.id, e]));
 
 /** كل الآيات التي يغطيها الموضع. موضع بلا آية = السورة كلها. */

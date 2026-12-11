@@ -16,6 +16,8 @@ const href = (x: any) => isSurahAnchor(x) ? url.surah(x.s) : url.ayah(x.s, x.a);
   {e.event && <p><b>الحادثة:</b> {e.event as string}</p>}
   {e.summary && <p>{e.summary}</p>}
   {Array.isArray(e.names) && <div class="tags names">{(e.names as { name: string; by: string[] }[]).map((x) => <span class="tag" title={x.by.map((b) => b === 'mushaf' ? 'المصحف' : books[b]?.title ?? b).join('، ')}>{x.name}</span>)}</div>}
+  {Array.isArray(e.sections) && <ol class="maqati">{(e.sections as { from: number; to: number; title: string; loc?: string }[]).map((x) => <li><a href={url.ayah(e.anchors[0].s, x.from)}>{x.title}</a> <span class="meta">الآيات {ar(x.from)}{x.to > x.from ? '–' + ar(x.to) : ''}{x.loc && ` · ${ar(x.loc)}`}</span></li>)}</ol>}
+  {Array.isArray(e.sections) && e.book && <div class="naql"><div class="src">العناوين بنصها من <a class="book" href={`${url.page('المصادر')}#b-${e.book}`} title={books[e.book as string]?.tahqiq ? `الطبعة المعتمدة: ${books[e.book as string].tahqiq}` : undefined}><b>{books[e.book as string]?.title ?? e.book}</b></a>{books[e.book as string]?.death && ` (ت ${ar(books[e.book as string].death!)}هـ)`}<span class="ok"> · روجعت على النص</span></div></div>}
   {e.aqwal && <ul class="aqwal">{e.aqwal.map((q) => <li class={q.rajih ? 'rajih' : undefined}><b>{q.text}</b>{q.by && <span class="meta"> — {q.by}</span>}{q.rajih && <span class="meta"> (الأرجح)</span>}</li>)}</ul>}
   {e.term_note && <div class="note">{e.term_note as string}</div>}
   {e.evidence?.map((v) => {

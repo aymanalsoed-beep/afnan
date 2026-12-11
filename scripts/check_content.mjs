@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const Q = JSON.parse(fs.readFileSync('src/data/quran.json', 'utf8'));
 const ayatCount = Object.fromEntries(Q.surahs.map((s) => [s.n, s.ayat]));
 const books = JSON.parse(fs.readFileSync('content/books.json', 'utf8'));
-const KINDS = ['sabab', 'makan', 'naskh', 'munasaba', 'mutashabih', 'mushkil', 'hukm', 'ijaz', 'fadl', 'asma', 'maqsad', 'link'];
+const KINDS = ['sabab', 'makan', 'naskh', 'munasaba', 'mutashabih', 'mushkil', 'hukm', 'ijaz', 'fadl', 'asma', 'maqati', 'maqsad', 'link'];
 const ROLES = ['main', 'nasikh', 'mansukh', 'from', 'to', 'member', 'dalil'];
 const errs = [], ids = new Set();
 let n = 0;
@@ -12,6 +12,7 @@ const files = [
   ...fs.readdirSync('content/maqasid').filter((f) => f.endsWith('.json')).map((f) => `maqasid/${f}`),
   ...fs.readdirSync('content/munasabat').filter((f) => f.endsWith('.json')).map((f) => `munasabat/${f}`),
   ...fs.readdirSync('content/asma').filter((f) => f.endsWith('.json')).map((f) => `asma/${f}`),
+  ...fs.readdirSync('content/maqati').filter((f) => f.endsWith('.json')).map((f) => `maqati/${f}`),
 ];
 for (const f of files) {
   let list;
@@ -32,6 +33,12 @@ for (const f of files) {
       if (x.role && !ROLES.includes(x.role)) errs.push(`${at}: دور غير معروف «${x.role}»`);
     }
     for (const x of e.names ?? []) for (const b of x.by ?? []) if (b !== 'mushaf' && !books[b]) errs.push(`${at}: مصدر الاسم «${x.name}» غير معرّف «${b}»`);
+    if (e.sections) { // المقاطع متتابعة تغطي السورة كلها
+      const s = e.anchors[0]?.s; let next = 1;
+      for (const x of e.sections) { if (x.from !== next || x.to < x.from) errs.push(`${at}: المقطع «${x.title}» لا يتصل بما قبله (${x.from}-${x.to})`); next = x.to + 1; }
+      if (next - 1 !== ayatCount[s]) errs.push(`${at}: المقاطع لا تبلغ آخر السورة`);
+      if (!books[e.book]) errs.push(`${at}: مصدر المقاطع غير معرّف «${e.book}»`);
+    }
     for (const v of e.evidence ?? []) if (!books[v.book]) errs.push(`${at}: مصدر غير معرّف في books.json «${v.book}»`);
   }
 }
