@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const Q = JSON.parse(fs.readFileSync('src/data/quran.json', 'utf8'));
 const ayatCount = Object.fromEntries(Q.surahs.map((s) => [s.n, s.ayat]));
 const books = JSON.parse(fs.readFileSync('content/books.json', 'utf8'));
-const KINDS = ['sabab', 'makan', 'naskh', 'munasaba', 'mutashabih', 'mushkil', 'hukm', 'ijaz', 'fadl', 'maqsad', 'link'];
+const KINDS = ['sabab', 'makan', 'naskh', 'munasaba', 'mutashabih', 'mushkil', 'hukm', 'ijaz', 'fadl', 'asma', 'maqati', 'maqsad', 'link'];
 const ROLES = ['main', 'nasikh', 'mansukh', 'from', 'to', 'member', 'dalil'];
 const errs = [], ids = new Set();
 let n = 0;
@@ -17,6 +17,8 @@ const files = [
   ...fs.readdirSync('content/naskh').filter((f) => f.endsWith('.json')).map((f) => `naskh/${f}`),
   ...fs.readdirSync('content/fadail').filter((f) => f.endsWith('.json')).map((f) => `fadail/${f}`),
   ...fs.readdirSync('content/ahkam').filter((f) => f.endsWith('.json')).map((f) => `ahkam/${f}`),
+  ...fs.readdirSync('content/asma').filter((f) => f.endsWith('.json')).map((f) => `asma/${f}`),
+  ...fs.readdirSync('content/maqati').filter((f) => f.endsWith('.json')).map((f) => `maqati/${f}`),
 ];
 const LEVELS = ['sahih', 'hasan', 'mukhtalaf', 'daif', 'daif_jiddan', 'mawdu', 'mawquf', 'mursal', 'nohukm'];
 // درجة تثبتها عبارة المصدر نفسه (كقول السيوطي «موقوفًا» أو «من مرسل فلان» أو «فإنه موضوع»)
@@ -45,6 +47,13 @@ for (const f of files) {
     }
     if (e.kind === 'sabab' && e.sigha && !['sarih', 'muhtamil'].includes(e.sigha)) errs.push(`${at}: الصيغة sarih أو muhtamil`);
     if (e.kind === 'naskh' && e.verdict && !['muhkam', 'mansukh', 'takhsis', 'muhtamal'].includes(e.verdict)) errs.push(`${at}: الحكم muhkam أو mansukh أو takhsis أو muhtamal`);
+    for (const x of e.names ?? []) for (const b of x.by ?? []) if (b !== 'mushaf' && !books[b]) errs.push(`${at}: مصدر الاسم «${x.name}» غير معرّف «${b}»`);
+    if (e.sections) { // المقاطع متتابعة تغطي السورة كلها
+      const s = e.anchors[0]?.s; let next = 1;
+      for (const x of e.sections) { if (x.from !== next || x.to < x.from) errs.push(`${at}: المقطع «${x.title}» لا يتصل بما قبله (${x.from}-${x.to})`); next = x.to + 1; }
+      if (next - 1 !== ayatCount[s]) errs.push(`${at}: المقاطع لا تبلغ آخر السورة`);
+      if (!books[e.book]) errs.push(`${at}: مصدر المقاطع غير معرّف «${e.book}»`);
+    }
     for (const v of e.evidence ?? []) if (!books[v.book]) errs.push(`${at}: مصدر غير معرّف في books.json «${v.book}»`);
     for (const v of e.evidence ?? []) if (v.role && v.role !== 'daraja') errs.push(`${at}: دور نقل غير معروف «${v.role}»`);
     if (e.kind === 'fadl' && f.startsWith('fadail/')) {
