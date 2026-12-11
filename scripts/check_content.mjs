@@ -13,6 +13,7 @@ const files = [
   ...fs.readdirSync('content/munasabat').filter((f) => f.endsWith('.json')).map((f) => `munasabat/${f}`),
   ...fs.readdirSync('content/asbab').filter((f) => f.endsWith('.json')).map((f) => `asbab/${f}`),
   ...fs.readdirSync('content/mutashabih').filter((f) => f.endsWith('.json')).map((f) => `mutashabih/${f}`),
+  ...fs.readdirSync('content/makan').filter((f) => f.endsWith('.json')).map((f) => `makan/${f}`),
 ];
 for (const f of files) {
   let list;
