@@ -157,6 +157,7 @@ export const url = {
   home: () => BASE,
   surah: (n: number) => `${BASE}سورة/${n}/`,
   ayah: (s: number, a: number) => `${BASE}سورة/${s}/#a${a}`,
+  mushaf: (p: number) => `${BASE}مصحف/${p}/`,
   kind: (k: string) => `${BASE}علم/${k}/`,
   page: (p: string) => `${BASE}${p}/`,
   asset: (p: string) => `${BASE}${p}`,
@@ -168,3 +169,37 @@ export const refName = (id: string) => {
 };
 export const ayahText = (id: string) => ayahById.get(id.split('-')[0])?.t ?? '';
 export const bookLabel = (b: string) => books[b]?.title ?? b;
+
+// ── المصحف بالصفحات (مصحف المدينة 1421هـ، 604 صفحات، QPC V2) ──
+// المصدر نفسه الذي في «فسر» (src/data/mushaf-pages.json): كل سطر رموز في خط صفحته، وكل رمز كلمة أو علامة آية.
+export type MushafToken = [string, string] | [0, string, number]; // [كلمة، رمز] أو [0، رمز، رقم الآية]
+export type MushafLine = { t: 's'; s: number } | { t: 'b' } | { t: 'a'; c: number; k: MushafToken[] };
+const MP = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/mushaf-pages.json'), 'utf8')) as {
+  edition: string; pages: { p: number; l: MushafLine[] }[];
+  surah_start: Record<number, number>; juz_start: Record<number, number>; hizb_start: Record<number, number>;
+  word_page: Record<string, number>;
+};
+export const mushafPages = MP.pages;
+export const mushafEdition = MP.edition;
+export const surahStart = MP.surah_start;
+export const juzStart = MP.juz_start;
+export const ayahPage = (s: number, a: number) => MP.word_page[`${s}:${a}:1`];
+export const juzOfPage = (p: number) => { let j = 1; for (let i = 1; i <= 30; i++) if (juzStart[i] <= p) j = i; return j; };
+export const hizbOfPage = (p: number) => { let h = 1; for (let i = 1; i <= 60; i++) if (MP.hizb_start[i] <= p) h = i; return h; };
+/** أول آية في كل صفحة [سورة، آية]، ليجد المتصفح صفحة أي آية دون ملف كبير. */
+// (أول آية تبدأ فيها؛ فإن لم تبدأ فيها آية فقيمة الصفحة التي قبلها)
+export const pageFirstAyah: [number, number][] = [];
+for (const pg of MP.pages) {
+  let v: [number, number] | undefined;
+  for (const L of pg.l) if (!v && L.t === 'a') for (const t of L.k) if (t[0] && String(t[0]).endsWith(':1')) { const [s, a] = String(t[0]).split(':').map(Number); v = [s, a]; break; }
+  pageFirstAyah.push(v ?? pageFirstAyah[pageFirstAyah.length - 1] ?? [1, 1]);
+}
+/** السور التي تبدأ أو تمر في الصفحة، بترتيبها. */
+export const surahsOfPage = (p: number) => {
+  const out: number[] = [];
+  for (const L of mushafPages[p - 1].l) {
+    const s = L.t === 's' ? L.s : L.t === 'a' ? Number(String(L.k.find((t) => t[0])?.[0] ?? '0').split(':')[0]) : 0;
+    if (s && !out.includes(s)) out.push(s);
+  }
+  return out;
+};

@@ -1,0 +1,32 @@
+---
+// صفحة واحدة من مصحف المدينة بخط صفحتها (كما في «فسر» و«مرقوم»)، لكن الوحدة هنا الآية لا الكلمة:
+// كل رمز يحمل رقم آيته (data-a="س:آ")، والضغط على أي جزء من الآية يختارها كلها.
+import { mushafPages, surahByNum, juzOfPage, hizbOfPage, entriesByAyah, surahsOfPage, ar, type MushafLine } from '../lib/data';
+interface Props { p: number }
+const { p } = Astro.props;
+const page = mushafPages[p - 1];
+const first = surahsOfPage(p)[0] ?? 1;
+const pad = (n: number) => String(n).padStart(3, '0');
+let lastS = first; // علامة الآية تتبع آخر كلمة قبلها
+const has = (id: string) => entriesByAyah.has(id);
+---
+<article class="pg" data-p={p}>
+  <div class="pg-h"><span>سورة {surahByNum.get(first)?.name}</span><span>الحزب {ar(hizbOfPage(p))} · الجزء {ar(juzOfPage(p))}</span></div>
+  <div class="pf" style={`font-family:'pg${p}','KFGQPC Hafs'`}>
+    {page.l.map((L: MushafLine) => {
+      if (L.t === 's') return <div class="ln sh"><span class="fr" aria-hidden="true">header</span><button class="nm" type="button" data-s={L.s} aria-label={`عن سورة ${surahByNum.get(L.s)?.name}`}>{`surah${pad(L.s)}`}</button></div>;
+      if (L.t === 'b') return <div class="ln bs">﷽</div>;
+      return (
+        <div class={`ln${L.c ? ' c' : ''}`}>
+          {L.k.map((t) => {
+            if (t[0] === 0) { const id = `${lastS}:${t[2]}`; return <span class={`w mk${has(id) ? ' has' : ''}`} data-a={id} role="button" tabindex="0" aria-label={`الآية ${ar(t[2] as number)}`}>{t[1]}</span>; }
+            const [s, a] = String(t[0]).split(':');
+            lastS = Number(s);
+            return <span class="w" data-a={`${s}:${a}`}>{t[1]}</span>;
+          })}
+        </div>
+      );
+    })}
+  </div>
+  <div class="pg-f">{ar(p)}</div>
+</article>

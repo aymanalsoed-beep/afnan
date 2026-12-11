@@ -11,7 +11,8 @@ const withContent = surahs.filter((s) => surahCount(s.n) > 0);
       <h1>علوم القرآن، آيةً آية</h1>
       <p>اضغط أي آية فترى ما يتصل بها من علوم القرآن: سبب نزولها، ومكيّها ومدنيّها، وناسخها ومنسوخها، ومناسبتها لما حولها، ومتشابهها ومشكلها وفضلها، وخريطة أغصان تصلها بأخواتها من الآيات. كل ذلك موثّق من مصادره.</p>
       <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px">
-        <a class="btn btn-primary" href={url.surah(withContent[0]?.n ?? 1)}>ابدأ من سورة {withContent[0]?.name ?? 'الفاتحة'}</a>
+        <a class="btn btn-primary" href={url.mushaf(1)}>افتح المصحف</a>
+        <a class="btn" href={url.surah(withContent[0]?.n ?? 1)}>ابدأ من سورة {withContent[0]?.name ?? 'الفاتحة'}</a>
         <a class="btn" href={url.page('العلوم')}>تصفّح العلوم</a>
       </p>
       <p class="meta">المادة تُدخل على مراحل. فيها الآن {ar(entries.length)} مدخلًا في {ar(withContent.length)} سور.</p>
