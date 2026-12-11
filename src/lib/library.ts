@@ -66,10 +66,15 @@ export function locHref(key: string, loc?: string, quote?: string): string | und
 /** نص الصفحة إلى فقرات وعناوين؛ وتُميَّز الآيات بين ﴿ ﴾. يُرجع HTML آمنًا. */
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export function pageHtml(t: string): string {
-  return t.split('\n').filter((l) => l.trim()).map((l) => {
+  // ما بعد سطر «---» حواشي المؤلف نفسه (في الكتب التي لا محقق لطبعتها)
+  const [body, notes] = t.split(/\n---\n/, 2);
+  const lines = (s: string) => s.split('\n').filter((l) => l.trim());
+  const main = lines(body).map((l) => {
     if (l.startsWith('## ')) return `<h2 class="bk-h">${esc(l.slice(3))}</h2>`;
     return `<p>${esc(l).replace(/﴿[^﴾]*﴾/g, (q) => `<span class="bk-q">${q}</span>`)}</p>`;
   }).join('');
+  if (!notes) return main;
+  return main + `<aside class="bk-notes" aria-label="حواشي المؤلف">${lines(notes).map((l) => `<p>${esc(l)}</p>`).join('')}</aside>`;
 }
 
 /** صفحات الكتاب كلها بالترتيب، مع عنوان الفصل الذي تقع فيه كل صفحة. */

@@ -5,7 +5,8 @@
   content/library/<key>/meta.json   بطاقة الكتاب: العنوان والطبعة والأجزاء والفهرس
   content/library/<key>/<ج>.json    صفحات الجزء: [{"p": رقم الصفحة المطبوع, "t": النص}]
 
-يُحفظ نص المؤلف وحده: تُحذف حواشي المحققين (ما بعد الخط ____ في الصفحة) وأرقام
+يُحفظ نص المؤلف وحده: تُحذف حواشي المحققين (إلا إن كان في books.json "notes": "author"،
+أي أن الحواشي للمؤلف نفسه فتبقى بعد سطر «---») (ما بعد الخط ____ في الصفحة) وأرقام
 إحالاتها في المتن، وتُترك الصفحات التي يعلّمها «تراث» بأنها لغير المؤلف (المقدمات).
 التنزيل يُستأنف: الصفحات المنزّلة تُحفظ في .cache/turath/ فلا تُطلب ثانية.
 
@@ -49,25 +50,39 @@ def as_obj(x):
 
 
 # ---------------------------------------------------------------- تنظيف النص
-FOOT_SPLIT = re.compile(r'\n?_{5,}\n?')
+FOOT_SPLIT = re.compile(r'\n?_{4,}\n?')
 TITLE = re.compile(r'<span[^>]*data-type=["\']?title["\']?[^>]*>(.*?)</span>', re.S)
 TAG = re.compile(r'<[^>]+>')
-FOOT_NO = re.compile(r'^\s*\(([٠-٩0-9]+)\)', re.M)
+# رقم الحاشية في أول سطرها: «(١) ...» أو «١ ...»
+FOOT_NO = re.compile(r'^\s*\(?([٠-٩0-9]{1,3})\)?[\s\-]', re.M)
+# ما قبل رقم الإحالة المجرد في المتن: حرف أو حركة أو قوس أو علامة تنصيص
+MARK_PREV = r'[\u0621-\u0652\u0670\]\)»"\'﴾]'
 
 
-def clean_page(raw):
-    """نص المؤلف وحده: بلا حواشٍ ولا أرقام إحالاتها، والعناوين أسطر تبدأ بـ «## »."""
-    parts = FOOT_SPLIT.split(raw or '', maxsplit=1)
-    text = parts[0]
-    if len(parts) > 1:
-        # أرقام الحواشي الموجودة في هذه الصفحة وحدها تُحذف من المتن
-        for n in set(FOOT_NO.findall(parts[1])):
-            text = re.sub(r'\s?\(' + re.escape(n) + r'\)', '', text)
+def tidy(text):
     text = TITLE.sub(lambda m: '\n## ' + TAG.sub('', m.group(1)).strip() + '\n', text)
     text = html.unescape(TAG.sub('', text))
     text = re.sub(r'[ \t]+\n', '\n', text)
     text = re.sub(r'\n{3,}', '\n\n', text)
     return text.strip()
+
+
+def clean_page(raw, keep_notes=False):
+    """نص المؤلف وحده: بلا حواشي المحققين ولا أرقام إحالاتها، والعناوين أسطر تبدأ بـ «## ».
+
+    keep_notes: الحواشي للمؤلف نفسه (طبعة بلا محقق)، فتبقى بعد سطر «---» وتبقى أرقامها."""
+    parts = FOOT_SPLIT.split(raw or '', maxsplit=1)
+    text = parts[0]
+    if keep_notes:
+        notes = tidy(parts[1]) if len(parts) > 1 else ''
+        return tidy(text) + ('\n\n---\n' + notes if notes else '')
+    if len(parts) > 1:
+        # أرقام الحواشي الموجودة في هذه الصفحة وحدها تُحذف من المتن
+        for n in set(FOOT_NO.findall(parts[1])):
+            e = re.escape(n)
+            text = re.sub(r'\s?\(' + e + r'\)', '', text)
+            text = re.sub(r'(?<=' + MARK_PREV + r') ?' + e + r'(?![٠-٩0-9/])', '', text)
+    return tidy(text)
 
 
 # ---------------------------------------------------------------- التنزيل
@@ -108,8 +123,12 @@ def build(key, book):
             non_author.add(x)
         elif isinstance(x, (list, tuple)) and len(x) == 2:
             non_author.update(range(x[0], x[1] + 1))
-    start = int(meta.get('author_page_start') or 1)
-    wanted = [i for i in range(1, total + 1) if i >= start and i not in non_author]
+    # من أين يبدأ كلام المؤلف: حقل from في books.json (رقم الصفحة الداخلي في «تراث»)
+    # يُقدَّم على author_page_start، لأن «تراث» لا يعلّم مقدمات المحققين في كل الكتب
+    start = int(book.get('from') or meta.get('author_page_start') or 1)
+    # الصفحات بلا ترقيم مطبوع (page_map فارغ) ملاحق أضافها الناشر الرقمي، لا من الطبعة
+    wanted = [i for i in range(1, total + 1)
+              if i >= start and i not in non_author and page_map[i - 1]]
     print(f'  {total} صفحة، يُنزَّل منها {len(wanted)}', flush=True)
 
     pages = {}
@@ -125,9 +144,10 @@ def build(key, book):
     # تجميع الصفحات على الأجزاء بترقيم الطبعة
     vols, order, internal = {}, [], {}
     for i in wanted:
-        v, p = page_map[i - 1].split(',', 1) if ',' in page_map[i - 1] else ('1', page_map[i - 1])
+        pm = str(page_map[i - 1])
+        v, p = pm.split(',', 1) if ',' in pm else ('1', pm)
         v = vol_label(v)
-        t = clean_page(pages[i]['text'])
+        t = clean_page(pages[i]['text'], book.get('notes') == 'author')
         if v not in vols:
             vols[v] = []
             order.append(v)
