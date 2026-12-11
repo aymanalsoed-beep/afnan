@@ -6,6 +6,10 @@
   { "id": "fadl-112", "kind": "fadl", "title": "تعدل ثلث القرآن", "status": "reviewed",
     "anchors": [{ "s": 112 }],
     "evidence": [{ "book": "bukhari", "loc": "5013", "speaker": "أبو سعيد الخدري", "text": "والذي نفسي بيده إنها لتعدل ثلث القرآن" }] },
+  { "id": "makan-112", "kind": "makan", "title": "نزول سورة الإخلاص", "status": "reviewed",
+    "anchors": [{ "s": 112 }],
+    "aqwal": [{ "text": "مكية", "by": "ابن مسعود والحسن وعطاء وعكرمة وجابر" }, { "text": "مدنية", "by": "أحد قولي ابن عباس، وقتادة والضحاك والسدي" }],
+    "evidence": [{ "book": "qurtubi", "loc": "ج20 ص244", "verified": true }] },
   { "id": "link-112-4", "kind": "link", "title": "نفي الكفء والمثل", "status": "draft",
     "summary": "«ولم يكن له كفوًا أحد» نظير قوله «ليس كمثله شيء».",
     "anchors": [{ "s": 112, "a": 4, "role": "from" }, { "s": 42, "a": 11, "role": "to" }] }

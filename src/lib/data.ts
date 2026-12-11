@@ -10,6 +10,8 @@ export type Ayah = { id: string; s: number; a: number; t: string; h?: number };
 export type Book = { title: string; author: string; death?: number; kind?: string; alt?: string; tahqiq?: string; note?: string; cite?: string };
 export type Anchor = { s: number; a?: number; to?: number; role?: string; note?: string };
 export type Evidence = { book: string; loc?: string; text?: string; speaker?: string; note?: string; verified?: boolean; role?: 'daraja' };
+// درجة الحديث في الفضائل: خلاصة أحكام المحدثين المنقولة في النقول ذات role:'daraja'
+export type Daraja = { level: 'sahih' | 'hasan' | 'mukhtalaf' | 'daif' | 'daif_jiddan' | 'mawdu' | 'mawquf' | 'mursal' | 'nohukm'; label: string };
 export type Qawl = { text: string; by?: string; rajih?: boolean };
 export type Entry = {
   id: string; kind: Kind; title: string; summary?: string; body?: string; status: 'draft' | 'reviewed';
@@ -75,7 +77,10 @@ export const entries: Entry[] = fs.readdirSync(path.join(CONTENT, 'entries'))
     .flatMap((f) => readJson(`makan/${f}`) as Entry[]))
   // الناسخ والمنسوخ: ملف لكل سورة (content/naskh/NNN.json) فيه الآيات التي ادُّعي عليها النسخ، بالأقوال ونقول مصادرها
   .concat(fs.readdirSync(path.join(CONTENT, 'naskh')).filter((f) => f.endsWith('.json')).sort()
-    .flatMap((f) => readJson(`naskh/${f}`) as Entry[]));
+    .flatMap((f) => readJson(`naskh/${f}`) as Entry[]))
+  // الفضائل: ملف لكل سورة (content/fadail/NNN.json) فيه مصفوفة مداخل بدرجة كل حديث وأحكام المحدثين عليه
+  .concat(fs.readdirSync(path.join(CONTENT, 'fadail')).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => readJson(`fadail/${f}`) as Entry[]));
 export const entryById = new Map(entries.map((e) => [e.id, e]));
 
 /** كل الآيات التي يغطيها الموضع. موضع بلا آية = السورة كلها. */

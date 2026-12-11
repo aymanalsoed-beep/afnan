@@ -9,11 +9,15 @@ const k = KINDS[e.kind];
 const others = e.anchors.filter((x) => !(here && !isSurahAnchor(x) && `${x.s}:${x.a}` === here));
 const label = (x: any) => isSurahAnchor(x) ? `سورة ${surahByNum.get(x.s)?.name}` : refName(`${x.s}:${x.a}${x.to ? '-' + x.to : ''}`);
 const href = (x: any) => isSurahAnchor(x) ? url.surah(x.s) : url.ayah(x.s, x.a);
+const dj = e.daraja as { level: string; label: string } | undefined; // درجة حديث الفضيلة
+const allQuran = e.scope === 'quran'; // مدخل يعم سور القرآن كلها
 ---
 <article class="card entry" style={`--c:${k.color}`} id={e.id}>
   <h3><span class="dot"></span><a class="kind" href={url.kind(e.kind)}>{k.name}</a>
     <span class={`status ${e.status}`}>{e.status === 'reviewed' ? 'موثّق' : 'مسودة'}</span>
     <span class="ttl">{e.title}</span></h3>
+  {dj && <p class={`daraja-badge ${dj.level}`}><b>درجة الحديث:</b> {dj.label}<span class="meta"> (بحسب أحكام المحدثين المنقولة أدناه)</span></p>}
+  {dj?.level === 'mawdu' && <div class="warn">تنبيه: هذا حديث موضوع (مكذوب على النبي ﷺ) بحكم أهل الحديث، ويُذكر هنا للتحذير منه لا للعمل به.</div>}
   {e.event && <p><b>الحادثة:</b> {e.event as string}</p>}
   {e.kind === 'sabab' && e.sigha && <p class="meta">الصيغة: {e.sigha === 'sarih' ? 'صريحة في السببية' : 'محتملة (قد يراد بها التفسير)'}</p>}
   {e.kind === 'mutashabih' && <MutCompare e={e} here={here} />}
@@ -33,4 +37,7 @@ const href = (x: any) => isSurahAnchor(x) ? url.surah(x.s) : url.ayah(x.s, x.a);
     </div>;
   })}
   {showAnchors && others.length > 0 && !(e.kind === 'mutashabih' && e.anchors.length > 1) && <div class="rel"><span class="meta">المواضع:</span>{others.map((x) => <a class="tag" href={href(x)}>{label(x)}{x.role && ROLES[x.role] && !['main','from','to'].includes(x.role) ? ` · ${ROLES[x.role]}` : ''}</a>)}</div>}
+  {e.note && <div class="note">{e.note as string}</div>}
+  {showAnchors && allQuran && <div class="rel"><span class="meta">المواضع: يشمل سور القرآن كلها</span></div>}
+  {showAnchors && !allQuran && others.length > 0 && <div class="rel"><span class="meta">المواضع:</span>{others.map((x) => <a class="tag" href={href(x)}>{label(x)}{x.role && ROLES[x.role] && !['main','from','to'].includes(x.role) ? ` · ${ROLES[x.role]}` : ''}</a>)}</div>}
 </article>
