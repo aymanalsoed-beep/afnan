@@ -158,3 +158,5 @@ dl.kv dt { color: var(--ink-muted); } dl.kv dd { margin: 0; }
   .txt { font-size: 24px; }
   .card { padding: var(--space-3) var(--space-4); }
 }
+.naql.daraja { border-top-style: dotted; }
+.naql.daraja .naql-text { font-size: 17px; }

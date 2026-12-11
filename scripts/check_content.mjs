@@ -11,6 +11,7 @@ const files = [
   ...fs.readdirSync('content/entries').filter((f) => f.endsWith('.json')).map((f) => `entries/${f}`),
   ...fs.readdirSync('content/maqasid').filter((f) => f.endsWith('.json')).map((f) => `maqasid/${f}`),
   ...fs.readdirSync('content/munasabat').filter((f) => f.endsWith('.json')).map((f) => `munasabat/${f}`),
+  ...fs.readdirSync('content/asbab').filter((f) => f.endsWith('.json')).map((f) => `asbab/${f}`),
 ];
 for (const f of files) {
   let list;
@@ -30,7 +31,11 @@ for (const f of files) {
       else for (const a of [x.a, x.to].filter((v) => v != null)) if (a < 1 || a > ayatCount[x.s]) errs.push(`${at}: الآية ${x.s}:${a} خارج السورة`);
       if (x.role && !ROLES.includes(x.role)) errs.push(`${at}: دور غير معروف «${x.role}»`);
     }
-    for (const v of e.evidence ?? []) if (!books[v.book]) errs.push(`${at}: مصدر غير معرّف في books.json «${v.book}»`);
+    for (const v of e.evidence ?? []) {
+      if (!books[v.book]) errs.push(`${at}: مصدر غير معرّف في books.json «${v.book}»`);
+      if (v.role && v.role !== 'daraja') errs.push(`${at}: دور نقل غير معروف «${v.role}»`);
+    }
+    if (e.kind === 'sabab' && e.sigha && !['sarih', 'muhtamil'].includes(e.sigha)) errs.push(`${at}: الصيغة sarih أو muhtamil`);
   }
 }
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }

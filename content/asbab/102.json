@@ -1,0 +1,4 @@
+[
+{"id": "sabab-102-1-2", "kind": "sabab", "title": "«ألهاكم التكاثر حتى زرتم المقابر»", "status": "draft", "sigha": "sarih", "summary": "تفاخرت قبيلتان من الأنصار بالأحياء ثم بالأموات، فنزلت.", "anchors": [{"s": 102, "a": 1, "to": 2}], "evidence": [{"book": "lubab", "loc": "ص215", "speaker": "ابن بريدة", "text": "تفاخروا بالأحياء ثم قالوا انطلقوا بنا إلى القبور", "verified": true}]},
+{"id": "sabab-102-1-2-2", "kind": "sabab", "title": "«ألهاكم التكاثر»", "status": "draft", "sigha": "sarih", "summary": "تفاخر حيان من قريش بالكثرة حتى عدوا موتاهم، وقيل نزلت في اليهود.", "anchors": [{"s": 102, "a": 1, "to": 2}], "evidence": [{"book": "wahidi", "loc": "ص464", "speaker": "مقاتل والكلبي", "text": "نزلت في حيين من قريش: بني عبد مناف وبني سهم", "verified": true}, {"book": "wahidi", "loc": "ص464", "speaker": "قتادة", "text": "نزلت في اليهود، قالوا: نحن أكثر من بني فلان", "verified": true}]}
+]
