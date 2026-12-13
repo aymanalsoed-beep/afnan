@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>أفنان صار في مثابة</title>
+<script>
+// يحوّل كل رابط قديم إلى نظيره في مثابة، مع المسار والاستعلام وما بعد # كما هي
+(function () {
+  var OLD = '/afnan/', NEW = 'https://mathaba.aaas.sa/أفنان/';
+  var p = location.pathname;
+  try { p = decodeURIComponent(p); } catch (e) {}
+  if (p.indexOf(OLD) === 0) p = p.slice(OLD.length);
+  else if (p + '/' === OLD) p = '';
+  p = p.replace(/^\/+/, '').replace(/(^|\/)index\.html$/, '$1');
+  location.replace(NEW + p + location.search + location.hash);
+})();
+</script>
+<link rel="canonical" href="https://mathaba.aaas.sa/أفنان/">
+<meta http-equiv="refresh" content="2;url=https://mathaba.aaas.sa/أفنان/">
+</head>
+<body style="font-family:system-ui,sans-serif;text-align:center;padding:4em 1em;background:#F8F7F4;color:#0F172A">
+<p>انتقل <b>أفنان</b> إلى <a href="https://mathaba.aaas.sa/أفنان/">مثابة</a>.</p>
+</body>
+</html>

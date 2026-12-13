@@ -1,8 +1,11 @@
-# ينشر موقع أفنان على GitHub Pages عند كل دمج في main
-name: نشر الموقع
+# صار أفنان قسمًا في مثابة (https://mathaba.aaas.sa/أفنان/)، فيُنشر هنا بدل الموقع صفحة تحويل واحدة
+# (redirect/index.html) تُرسل كل رابط قديم إلى نظيره في مثابة مع مساره وما بعد #.
+# للرجوع إلى نشر الموقع القديم: أعد هذا الملف إلى نسخته السابقة في تاريخ المستودع.
+name: نشر صفحة التحويل إلى مثابة
 on:
   push:
     branches: [main]
+    paths: ['redirect/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,28 +19,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - name: خطوط صفحات المصحف (QPC V2) من مستودع مرقوم، محوّلة إلى woff2
+          sparse-checkout: redirect
+      - name: صفحة التحويل لكل رابط (الرئيسية و404)
         run: |
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/aymanalsoed-beep/marqum.git /tmp/marqum
-          git -C /tmp/marqum sparse-checkout set data/mushaf-data/qul/fonts/page-fonts/qpc-v2-1421-604-pages
-          pip install fonttools brotli
-          python3 scripts/mushaf_fonts.py /tmp/marqum/data/mushaf-data/qul/fonts/page-fonts/qpc-v2-1421-604-pages public/fonts/pages
-          ls public/fonts/pages | wc -l
-      - run: npm run build
-        env:
-          BASE: /afnan/
+          mkdir -p _site
+          cp redirect/index.html _site/index.html
+          cp redirect/index.html _site/404.html
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
   deploy:
     needs: build
     runs-on: ubuntu-latest
